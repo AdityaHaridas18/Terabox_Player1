@@ -7,193 +7,143 @@
 <title>TeraBox Video Player</title>
 
 <style>
-body {
-    background: #101114;
-    color: white;
-    font-family: Arial, sans-serif;
-    padding: 25px;
-    margin: 0;
-}
+    body {
+        background: #101114;
+        color: white;
+        font-family: Arial, sans-serif;
+        padding: 30px;
+        max-width: 850px;
+        margin: auto;
+    }
 
-.container {
-    max-width: 750px;
-    margin: auto;
-}
+    h2 { color: #60a5fa; }
 
-h2 { color: #4c9aff; }
+    input, button {
+        box-sizing: border-box;
+        padding: 14px;
+        width: 100%;
+        margin: 8px 0;
+        border-radius: 7px;
+        border: none;
+    }
 
-input {
-    width: 100%;
-    padding: 14px;
-    box-sizing: border-box;
-    border-radius: 8px;
-    border: 1px solid #444;
-    background: #202127;
-    color: white;
-    margin-bottom: 12px;
-}
+    input { background: #252831; color: white; }
 
-button {
-    padding: 13px 22px;
-    background: #2878ed;
-    border: none;
-    color: white;
-    border-radius: 8px;
-    cursor: pointer;
-}
+    button {
+        background: #2563eb;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+    }
 
-button:disabled { opacity: 0.5; }
+    video {
+        width: 100%;
+        margin-top: 20px;
+        background: black;
+        border-radius: 10px;
+    }
 
-#result {
-    margin-top: 25px;
-}
+    pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #252831;
+        padding: 15px;
+        border-radius: 7px;
+    }
 
-video {
-    width: 100%;
-    margin-top: 15px;
-    border-radius: 10px;
-    background: black;
-}
-
-img {
-    max-width: 100%;
-    border-radius: 8px;
-}
-
-pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    background: #202127;
-    padding: 15px;
-    border-radius: 8px;
-}
+    #status { color: #93c5fd; }
 </style>
 </head>
 
 <body>
-<div class="container">
 
 <h2>TeraBox Video Player</h2>
 
 <input
-    type="url"
-    id="teraboxUrl"
-    placeholder="Paste your TeraBox share URL"
->
+    type="text"
+    id="videoUrl"
+    placeholder="Paste TeraBox shared URL"
+/>
 
-<button id="fetchBtn" onclick="fetchVideo()">
-    Fetch Video
-</button>
+<button onclick="fetchVideo()">Fetch Video</button>
+
+<p id="status"></p>
 
 <div id="result"></div>
 
-</div>
+<video id="player" controls playsinline></video>
+
+<h3>API Response</h3>
+<pre id="response">Waiting for request...</pre>
 
 <script>
 async function fetchVideo() {
-    const url = document.getElementById("teraboxUrl").value.trim();
+
+    const url = document.getElementById("videoUrl").value.trim();
+    const status = document.getElementById("status");
+    const responseBox = document.getElementById("response");
+    const player = document.getElementById("player");
     const result = document.getElementById("result");
-    const button = document.getElementById("fetchBtn");
 
     if (!url) {
-        alert("Please enter a TeraBox URL");
+        alert("Enter a TeraBox URL");
         return;
     }
 
-    button.disabled = true;
-    result.innerHTML = "Fetching video information...";
+    player.removeAttribute("src");
+    player.load();
+
+    status.textContent = "Fetching video...";
 
     try {
-        const body = new URLSearchParams({
-            action: "terabox_fetch",
-            nonce: "0a080f23c9",
-            url: url
+
+        const res = await fetch("https://iteraplay.com/api/stream", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ url: url }),
+            credentials: "include"
         });
 
-        const response = await fetch(
-            "https://teraboxdownloaders.com/wp-admin/admin-ajax.php",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/x-www-form-urlencoded"
-                },
-                body: body
-            }
-        );
+        const data = await res.json();
 
-        if (!response.ok) {
-            throw new Error("HTTP error: " + response.status);
+        responseBox.textContent = JSON.stringify(data, null, 2);
+
+        if (!res.ok || data.status !== "success") {
+            throw new Error(data.message || "API request failed");
         }
 
-        const json = await response.json();
+        const streams = data.list?.[0]?.fast_stream_url;
 
-        if (!json.success || !json.data.files?.length) {
-            throw new Error("No video found or API request failed");
+        const videoSource =
+            streams?.["720p"] ||
+            streams?.["480p"] ||
+            streams?.["360p"] ||
+            Object.values(streams || {})[0];
+
+        if (!videoSource) {
+            throw new Error("No video stream found in response");
         }
 
-        const file = json.data.files[0];
-        const stream = file.stream_urls?.default;
+        player.src = videoSource;
+        player.load();
 
-        result.innerHTML = `
-            <h3>${escapeHTML(file.name)}</h3>
-
-            <p>Size: ${escapeHTML(file.size)}</p>
-            <p>Duration: ${file.duration} seconds</p>
-            <p>Quality: ${file.quality}p</p>
-
-            ${file.thumbnail_url ? `
-                <img src="${escapeAttr(file.thumbnail_url)}"
-                     alt="Video thumbnail">
-            ` : ""}
-
-            ${stream ? `
-                <video id="videoPlayer" controls playsinline></video>
-                <p>
-                    <a href="${escapeAttr(stream)}"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                       Open stream URL
-                    </a>
-                </p>
-            ` : "<p>No stream URL available.</p>"}
-
-            <h3>API Response</h3>
-            <pre id="apiResponse"></pre>
-        `;
-
-        document.getElementById("apiResponse").textContent =
-            JSON.stringify(json, null, 2);
-
-        if (stream) {
-            const player = document.getElementById("videoPlayer");
-
-            if (player.canPlayType("application/vnd.apple.mpegurl")) {
-                player.src = stream;
-            } else {
-                result.insertAdjacentHTML(
-                    "beforeend",
-                    "<p>HLS playback may require an HLS-compatible player such as hls.js.</p>"
-                );
-            }
-        }
+        status.textContent = "Video fetched successfully!";
+        
+        result.innerHTML =
+            "<p>File: " +
+            (data.list[0].name || "Video") +
+            "</p>";
 
     } catch (error) {
-        result.textContent = "Error: " + error.message;
-    } finally {
-        button.disabled = false;
+
+        status.textContent = "Error: " + error.message;
+        console.error(error);
+
     }
 }
-
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#39;"
-    })[c]);
-}
-
-function escapeAttr(value) {
-    return escapeHTML(value);
-}
 </script>
+
 </body>
 </html>
