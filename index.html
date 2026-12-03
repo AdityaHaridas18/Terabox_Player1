@@ -1,98 +1,199 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Stream Mini App</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--tg-theme-bg-color, #0f172a); color: var(--tg-theme-text-color, #f8fafc); }
-    .card { background: var(--tg-theme-secondary-bg-color, #1e293b); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .row { display: flex; gap: 8px; }
-    input { flex: 1; min-width: 0; padding: 12px; border-radius: 10px; border: 1px solid #ffffff22; background: transparent; color: inherit; }
-    button { padding: 12px 16px; border: 0; border-radius: 10px; background: var(--tg-theme-button-color, #3b82f6); color: var(--tg-theme-button-text-color, #fff); font-weight: 600; }
-    button:disabled { opacity: .6; }
-    .spinner { width: 32px; height: 32px; margin: auto; border-radius: 50%; border: 3px solid #ffffff33; border-top-color: #3b82f6; animation: spin .8s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    video { width: 100%; max-height: 60vh; margin-top: 10px; border-radius: 12px; background: #000; }
-    .error { color: #f87171; }
-    .hidden { display: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TeraBox Video Player</title>
+
+<style>
+body {
+    background: #101114;
+    color: white;
+    font-family: Arial, sans-serif;
+    padding: 25px;
+    margin: 0;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+}
+
+h2 { color: #4c9aff; }
+
+input {
+    width: 100%;
+    padding: 14px;
+    box-sizing: border-box;
+    border-radius: 8px;
+    border: 1px solid #444;
+    background: #202127;
+    color: white;
+    margin-bottom: 12px;
+}
+
+button {
+    padding: 13px 22px;
+    background: #2878ed;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:disabled { opacity: 0.5; }
+
+#result {
+    margin-top: 25px;
+}
+
+video {
+    width: 100%;
+    margin-top: 15px;
+    border-radius: 10px;
+    background: black;
+}
+
+img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #202127;
+    padding: 15px;
+    border-radius: 8px;
+}
+</style>
 </head>
+
 <body>
-  <div class="card">
-    <h3>Video Stream Player</h3>
-    <div class="row">
-      <input id="link" type="url" placeholder="Paste your link here...">
-      <button id="load">Load</button>
-    </div>
-  </div>
-  <div id="loading" class="card hidden"><div class="spinner"></div></div>
-  <div id="error" class="card error hidden"></div>
-  <div id="player" class="card hidden">
-    <div id="name"></div>
-    <video id="video" controls playsinline></video>
-  </div>
+<div class="container">
 
-  <script>
-    const AJAX_URL = "https://teraboxdownloaders.com/wp-admin/admin-ajax.php";
-    const tg = window.Telegram?.WebApp;
-    tg?.ready();
-    tg?.expand();
+<h2>TeraBox Video Player</h2>
 
-    const $ = id => document.getElementById(id);
-    const video = $("video");
-    let hls;
+<input
+    type="url"
+    id="teraboxUrl"
+    placeholder="Paste your TeraBox share URL"
+>
 
-    const show = (id, on) => $(id).classList.toggle("hidden", !on);
-    const showError = text => { $("error").textContent = text; show("error", true); };
+<button id="fetchBtn" onclick="fetchVideo()">
+    Fetch Video
+</button>
 
-    async function call(params) {
-      const res = await fetch(AJAX_URL, { method: "POST", body: new URLSearchParams(params) });
-      if (!res.ok) throw new Error("Server error " + res.status);
-      return res.json();
+<div id="result"></div>
+
+</div>
+
+<script>
+async function fetchVideo() {
+    const url = document.getElementById("teraboxUrl").value.trim();
+    const result = document.getElementById("result");
+    const button = document.getElementById("fetchBtn");
+
+    if (!url) {
+        alert("Please enter a TeraBox URL");
+        return;
     }
 
-    function play(src, poster) {
-      hls?.destroy();
-      video.poster = poster || "";
-      if (window.Hls?.isSupported()) {
-        hls = new Hls();
-        hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) showError("Could not play this stream."); });
-        hls.loadSource(src);
-        hls.attachMedia(video);
-      } else {
-        video.src = src;
-      }
-      video.play().catch(() => {});
-    }
+    button.disabled = true;
+    result.innerHTML = "Fetching video information...";
 
-    $("load").onclick = async () => {
-      const url = $("link").value.trim();
-      if (!url) return showError("Please paste a link first.");
-      video.pause();
-      show("error", false);
-      show("player", false);
-      show("loading", true);
-      $("load").disabled = true;
-      try {
-        const session = await call({ action: "miniapp_nonce" });
-        if (!session.success) throw new Error("Could not start a session.");
-        const result = await call({ action: "terabox_fetch", nonce: session.data.nonce, url });
-        const file = result.data?.files?.[0];
-        if (!result.success || !file?.stream_urls?.default) throw new Error("No playable video found.");
-        $("name").textContent = file.name;
-        show("player", true);
-        play(file.stream_urls.default, file.thumbnail_url);
-      } catch (err) {
-        showError(err.message);
-      } finally {
-        show("loading", false);
-        $("load").disabled = false;
-      }
-    };
-  </script>
+    try {
+        const body = new URLSearchParams({
+            action: "terabox_fetch",
+            nonce: "0a080f23c9",
+            url: url
+        });
+
+        const response = await fetch(
+            "https://teraboxdownloaders.com/wp-admin/admin-ajax.php",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: body
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("HTTP error: " + response.status);
+        }
+
+        const json = await response.json();
+
+        if (!json.success || !json.data.files?.length) {
+            throw new Error("No video found or API request failed");
+        }
+
+        const file = json.data.files[0];
+        const stream = file.stream_urls?.default;
+
+        result.innerHTML = `
+            <h3>${escapeHTML(file.name)}</h3>
+
+            <p>Size: ${escapeHTML(file.size)}</p>
+            <p>Duration: ${file.duration} seconds</p>
+            <p>Quality: ${file.quality}p</p>
+
+            ${file.thumbnail_url ? `
+                <img src="${escapeAttr(file.thumbnail_url)}"
+                     alt="Video thumbnail">
+            ` : ""}
+
+            ${stream ? `
+                <video id="videoPlayer" controls playsinline></video>
+                <p>
+                    <a href="${escapeAttr(stream)}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                       Open stream URL
+                    </a>
+                </p>
+            ` : "<p>No stream URL available.</p>"}
+
+            <h3>API Response</h3>
+            <pre id="apiResponse"></pre>
+        `;
+
+        document.getElementById("apiResponse").textContent =
+            JSON.stringify(json, null, 2);
+
+        if (stream) {
+            const player = document.getElementById("videoPlayer");
+
+            if (player.canPlayType("application/vnd.apple.mpegurl")) {
+                player.src = stream;
+            } else {
+                result.insertAdjacentHTML(
+                    "beforeend",
+                    "<p>HLS playback may require an HLS-compatible player such as hls.js.</p>"
+                );
+            }
+        }
+
+    } catch (error) {
+        result.textContent = "Error: " + error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#39;"
+    })[c]);
+}
+
+function escapeAttr(value) {
+    return escapeHTML(value);
+}
+</script>
 </body>
 </html>
