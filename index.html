@@ -78,69 +78,35 @@
 
 <script>
 async function fetchVideo() {
-
     const url = document.getElementById("videoUrl").value.trim();
-    const status = document.getElementById("status");
-    const responseBox = document.getElementById("response");
-    const player = document.getElementById("player");
-    const result = document.getElementById("result");
-
-    if (!url) {
-        alert("Enter a TeraBox URL");
-        return;
-    }
-
-    player.removeAttribute("src");
-    player.load();
-
-    status.textContent = "Fetching video...";
 
     try {
+        const api =
+            "https://www.teraboxdownloader.pro/api/fetch-video?url="
+            + encodeURIComponent(url);
 
-        const res = await fetch("https://iteraplay.com/api/stream", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ url: url }),
-            credentials: "include"
-        });
+        const response = await fetch(api);
+        const data = await response.json();
 
-        const data = await res.json();
+        document.getElementById("response").textContent =
+            JSON.stringify(data, null, 2);
 
-        responseBox.textContent = JSON.stringify(data, null, 2);
-
-        if (!res.ok || data.status !== "success") {
-            throw new Error(data.message || "API request failed");
+        if (data.status !== "success") {
+            throw new Error("Video fetching failed");
         }
 
-        const streams = data.list?.[0]?.fast_stream_url;
+        const video = data.list[0];
 
-        const videoSource =
-            streams?.["720p"] ||
-            streams?.["480p"] ||
-            streams?.["360p"] ||
-            Object.values(streams || {})[0];
+        const stream = video.fast_stream_url?.["720p"];
 
-        if (!videoSource) {
-            throw new Error("No video stream found in response");
+        if (stream) {
+            document.getElementById("player").src = stream;
         }
-
-        player.src = videoSource;
-        player.load();
-
-        status.textContent = "Video fetched successfully!";
-        
-        result.innerHTML =
-            "<p>File: " +
-            (data.list[0].name || "Video") +
-            "</p>";
 
     } catch (error) {
-
-        status.textContent = "Error: " + error.message;
-        console.error(error);
-
+        document.getElementById("status").textContent =
+            error.message;
+    
     }
 }
 </script>
