@@ -1,38 +1,183 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Mini App</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Stream Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
-    body {
-      font-family: sans-serif;
-      text-align: center;
-      padding: 20px;
-      background: var(--tg-theme-bg-color, #fff);
-      color: var(--tg-theme-text-color, #000);
+    :root {
+      --bg: var(--tg-theme-bg-color, #0f172a);
+      --card: var(--tg-theme-secondary-bg-color, #1e293b);
+      --text: var(--tg-theme-text-color, #f8fafc);
+      --hint: var(--tg-theme-hint-color, #94a3b8);
+      --btn: var(--tg-theme-button-color, #3b82f6);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
     }
-    button { padding: 12px 24px; font-size: 16px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; padding: 16px;
+      background: var(--bg); color: var(--text);
+    }
+    .card {
+      background: var(--card); border-radius: 14px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    p.sub { margin: 0 0 14px; font-size: 13px; color: var(--hint); }
+    .input-row { display: flex; gap: 8px; }
+    input {
+      flex: 1; padding: 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--bg); color: var(--text); font-size: 14px;
+      outline: none;
+    }
+    button {
+      padding: 12px 16px; border: none; border-radius: 10px;
+      background: var(--btn); color: var(--btn-text);
+      font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .hidden { display: none; }
+
+    /* Loading Box */
+    .loading-box {
+      display: flex; align-items: center; gap: 12px;
+      padding: 16px; border-radius: 14px; background: var(--card);
+      margin-bottom: 14px;
+    }
+    .spinner {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: var(--btn);
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Player Card */
+    video {
+      width: 100%; border-radius: 12px; background: #000;
+      max-height: 60vh; margin-top: 10px;
+    }
+    .meta { font-size: 13px; color: var(--hint); margin-top: 8px; }
+    .error {
+      color: #f87171; background: rgba(248,113,113,0.12);
+      padding: 12px; border-radius: 10px; font-size: 13px;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
-  <h2 id="greeting">Hello!</h2>
-  <button id="btn">Click me</button>
+  <div class="card">
+    <h2>Video Stream Player</h2>
+    <p class="sub">Paste a link below to load and play the video.</p>
+    <div class="input-row">
+      <input id="linkInput" type="url" placeholder="Paste your link here..." />
+      <button id="fetchBtn">Load</button>
+    </div>
+  </div>
+
+  <!-- Loading Box -->
+  <div id="loadingBox" class="loading-box hidden">
+    <div class="spinner"></div>
+    <div>
+      <div style="font-weight: 600;">Fetching stream...</div>
+      <div style="font-size: 12px; color: var(--hint);">Please wait a moment</div>
+    </div>
+  </div>
+
+  <!-- Error Box -->
+  <div id="errorBox" class="error hidden"></div>
+
+  <!-- Video Result Card -->
+  <div id="playerCard" class="card hidden">
+    <div id="fileName" style="font-weight: 600; word-break: break-word;"></div>
+    <div id="fileMeta" class="meta"></div>
+    <video id="videoPlayer" controls playsinline></video>
+  </div>
 
   <script>
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
 
-    const user = tg.initDataUnsafe.user;
-    if (user) {
-      document.getElementById("greeting").textContent = "Hello, " + user.first_name + "!";
+    const linkInput = document.getElementById("linkInput");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const loadingBox = document.getElementById("loadingBox");
+    const errorBox = document.getElementById("errorBox");
+    const playerCard = document.getElementById("playerCard");
+    const video = document.getElementById("videoPlayer");
+    const fileNameEl = document.getElementById("fileName");
+    const fileMetaEl = document.getElementById("fileMeta");
+
+    let hlsInstance = null;
+
+    function playStream(streamUrl, posterUrl) {
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      if (posterUrl) video.poster = posterUrl;
+
+      // Use hls.js for .m3u8 streams on Chrome/Android/Desktop
+      if (Hls.isSupported() && streamUrl.includes("m3u8")) {
+        hlsInstance = new Hls();
+        hlsInstance.loadSource(streamUrl);
+        hlsInstance.attachMedia(video);
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+      } else {
+        // Native HLS (iOS Safari) or MP4
+        video.src = streamUrl;
+        video.play().catch(() => {});
+      }
     }
 
-    document.getElementById("btn").onclick = () => {
-      tg.showAlert("Your Mini App works!");
-    };
+    fetchBtn.addEventListener("click", async () => {
+      const url = linkInput.value.trim();
+      if (!url) {
+        tg.showAlert("Please paste a valid link first.");
+        return;
+      }
+
+      errorBox.classList.add("hidden");
+      playerCard.classList.add("hidden");
+      loadingBox.classList.remove("hidden");
+      fetchBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/fetch", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Telegram-Init-Data": tg.initData || ""
+          },
+          body: JSON.stringify({ url })
+        });
+
+        const json = await res.json();
+        const file = json?.data?.files?.[0];
+        const streamUrl = file?.stream_urls?.default;
+
+        if (!res.ok || !json.success || !streamUrl) {
+          throw new Error(json?.error || "Could not find a playable stream URL.");
+        }
+
+        fileNameEl.textContent = file.name || "Video";
+        fileMetaEl.textContent = [file.size, file.quality ? `${file.quality}p` : null]
+          .filter(Boolean)
+          .join(" • ");
+
+        playerCard.classList.remove("hidden");
+        playStream(streamUrl, file.thumbnail_url);
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.remove("hidden");
+      } finally {
+        loadingBox.classList.add("hidden");
+        fetchBtn.disabled = false;
+      }
+    });
   </script>
 </body>
 </html>
