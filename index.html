@@ -5,96 +5,152 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RC Vehicle Lookup</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
     margin: 0;
-    padding: 30px 15px;
+    padding: 25px 15px;
     background: #10131b;
     color: white;
     font-family: Arial, sans-serif;
 }
+
 .container {
-    max-width: 650px;
+    max-width: 700px;
     margin: auto;
     background: #1c2230;
     padding: 25px;
     border-radius: 14px;
 }
+
 h2 { margin-top: 0; }
+
 input, button {
-    box-sizing: border-box;
     width: 100%;
     padding: 14px;
     margin-top: 12px;
     border-radius: 8px;
-    border: 0;
-    font-size: 16px;
+    font-size: 15px;
 }
-input { background: #30394b; color: white; }
+
+input {
+    background: #30394b;
+    color: white;
+    border: 1px solid #46536a;
+}
+
 button {
     background: #3478f6;
     color: white;
+    border: 0;
     cursor: pointer;
     font-weight: bold;
 }
+
 button:disabled { opacity: .5; }
-#status { margin-top: 15px; color: #aaa; }
+
+#status {
+    margin-top: 18px;
+    color: #b9c7dc;
+    overflow-wrap: anywhere;
+}
+
 .result {
     margin-top: 20px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
 }
+
 .item {
     background: #30394b;
-    padding: 12px;
+    padding: 13px;
     border-radius: 8px;
     overflow-wrap: anywhere;
 }
-.item small { color: #9eabc1; display: block; }
-.item strong { display: block; margin-top: 6px; }
-a { color: #75a9ff; }
+
+.item small {
+    color: #9eabc1;
+    display: block;
+}
+
+.item strong {
+    display: block;
+    margin-top: 7px;
+}
+
+#pdf {
+    display: inline-block;
+    margin-top: 20px;
+    color: #75a9ff;
+}
+
 @media(max-width:450px) {
     .result { grid-template-columns: 1fr; }
 }
 </style>
 </head>
+
 <body>
 
 <div class="container">
+
     <h2>RC Vehicle Lookup</h2>
-    <p>Enter vehicle registration number</p>
 
-    <input id="rc" placeholder="Example: AP23AK9182"
-           maxlength="20">
+    <label>Vehicle Registration Number</label>
+    <input id="rc" placeholder="AP23AK9182">
 
-    <button id="search" onclick="fetchRC()">Fetch Details</button>
+    <label>PHP Session ID (optional)</label>
+    <input id="session" type="password"
+           placeholder="Leave blank to use browser session">
+
+    <button id="search" onclick="fetchRC()">
+        Fetch Vehicle Details
+    </button>
 
     <div id="status"></div>
     <div id="result" class="result"></div>
+    <a id="pdf" hidden target="_blank" rel="noopener">
+        Open RC PDF
+    </a>
+
 </div>
 
 <script>
 async function fetchRC() {
-    const rc = document.getElementById("rc").value.trim().toUpperCase();
+
+    const rc = document.getElementById("rc")
+        .value.trim().toUpperCase();
+
+    const sessionId = document.getElementById("session").value.trim();
+
     const status = document.getElementById("status");
     const result = document.getElementById("result");
+    const pdf = document.getElementById("pdf");
     const button = document.getElementById("search");
 
-    result.innerHTML = "";
+    result.replaceChildren();
+    pdf.hidden = true;
 
     if (!rc) {
-        status.textContent = "Enter an RC number.";
+        status.textContent = "Enter a registration number.";
         return;
     }
 
     button.disabled = true;
-    status.textContent = "Fetching vehicle details...";
+    status.textContent = "Fetching details...";
 
     try {
+
         const form = new FormData();
         form.append("rc_number", rc);
         form.append("card_type", "chip");
+
+        // The browser manages cookies.
+        // JavaScript cannot manually set the Cookie header.
+        // The optional session field is not sent.
 
         const response = await fetch(
             "https://allprinthub.in/admin/api_fetch_rc.php",
@@ -104,6 +160,10 @@ async function fetchRC() {
                 body: form
             }
         );
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
 
         const json = await response.json();
 
@@ -131,6 +191,7 @@ async function fetchRC() {
         };
 
         for (const [key, value] of Object.entries(fields)) {
+
             const item = document.createElement("div");
             item.className = "item";
 
@@ -145,21 +206,22 @@ async function fetchRC() {
         }
 
         if (json.download_url) {
-            const link = document.createElement("a");
-            link.href = new URL(json.download_url,
-                "https://allprinthub.in/admin/").href;
-            link.target = "_blank";
-            link.rel = "noopener";
-            link.textContent = "Open RC PDF";
-            result.appendChild(link);
+            pdf.href = new URL(
+                json.download_url,
+                "https://allprinthub.in/admin/"
+            ).href;
+
+            pdf.hidden = false;
         }
 
         status.textContent = json.message;
 
     } catch (error) {
+
         status.textContent =
             "Error: " + error.message +
-            ". Check authentication, CORS and server access.";
+            ". Check CORS, authentication and server access.";
+
     } finally {
         button.disabled = false;
     }
