@@ -1,359 +1,239 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Entertainment</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#090b12;color:#fff;font-family:Arial,sans-serif}
-header{background:#151a2b;padding:22px;text-align:center;border-bottom:1px solid #30364d}
-header h1{font-size:26px}
-header p{color:#aaa;margin-top:7px}
-.container{width:94%;max-width:1100px;margin:22px auto}
-.panel{background:#141725;border:1px solid #292f45;border-radius:12px;padding:17px;margin-bottom:20px}
-.heading{font-size:21px;margin-bottom:16px}
-.search-box{width:100%;padding:15px;background:#20263a;border:1px solid #414969;border-radius:9px;color:#fff;font-size:16px;margin-bottom:14px;outline:none}
-.search-box:focus{border-color:#806ef4}
-.filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.filter-btn{background:#20263a;color:#cfd5e6;border:1px solid #39415e;padding:7px 13px;border-radius:20px;font-size:13px;cursor:pointer;transition:.15s}
-.filter-btn:hover{border-color:#806ef4;color:#fff}
-.filter-btn.active{background:#6552dc;border-color:#806ef4;color:#fff}
-.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:15px}
-.movie-card{background:#1c2133;border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}
-.movie-card:hover{transform:translateY(-5px);box-shadow:0 5px 20px #0008}
-.movie-card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#292f48}
-.movie-info{padding:10px}
-.movie-info strong{font-size:14px;display:block}
-.movie-info p{font-size:12px;color:#aab0c5;margin-top:6px}
-.watch-label{color:#9c8cff;font-size:12px;margin-top:8px;display:block}
-#playerSection{display:none;margin-bottom:20px}
-.player-box{background:#000;border:1px solid #34394d;border-radius:10px;overflow:hidden}
-.player-header{padding:14px;background:#191e30;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.close-btn{background:#393f55;color:#fff;border:0;padding:9px 13px;border-radius:6px;cursor:pointer}
-.close-btn:hover{background:#4b526d}
-iframe{width:100%;height:480px;border:0;display:block}
-.series-card{background:#1c2133;border-radius:8px;margin-bottom:12px;overflow:hidden}
-.series-btn{width:100%;padding:16px;background:transparent;color:#fff;border:0;text-align:left;font-weight:bold;font-size:16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
-.episodes{display:none;padding:12px;border-top:1px solid #30364d}
-.episodes.show{display:block}
-.season-title{color:#aeb8d4;font-size:13px;margin:12px 0 8px}
-.episode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
-.episode-btn{background:#292f48;color:#fff;border:1px solid #414969;padding:12px 6px;border-radius:7px;cursor:pointer;transition:.15s}
-.episode-btn:hover,.episode-btn.active{background:#6552dc;border-color:#806ef4}
-#recentSection{display:none}
-.recent-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.recent-header .heading{margin-bottom:0}
-.clear-btn{background:#292f48;color:#cfd5e6;border:1px solid #414969;padding:6px 12px;border-radius:6px;font-size:12px;cursor:pointer}
-.clear-btn:hover{background:#39415e;color:#fff}
-.recent-list{display:flex;flex-wrap:wrap;gap:8px}
-.recent-pill{background:#20263a;color:#fff;border:1px solid #414969;padding:9px 13px;border-radius:8px;font-size:13px;cursor:pointer}
-.recent-pill:hover{background:#6552dc;border-color:#806ef4}
-.empty{text-align:center;color:#aaa;padding:35px;display:none}
-footer{text-align:center;padding:25px;color:#777f96;font-size:12px}
-@media(max-width:550px){
-  .movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  iframe{height:240px}
-  .panel{padding:12px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HDHUB4U — Stream Movies &amp; Series</title>
+  <meta name="description" content="HDHUB4U streaming catalogue for movies and series with instant search, season browser, and Playdrive playback." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Sticky Top Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="navbar-inner container">
+      <div class="navbar-left">
+        <a href="#home" class="brand-logo" id="brandLogo" aria-label="HDHUB4U Home">
+          <span class="brand-mark">HD</span><span class="brand-text">HUB4U</span>
+        </a>
 
-<header>
-  <h1>MY ENTERTAINMENT</h1>
-  <p>Watch Your Favourite Movies &amp; Series</p>
-</header>
+        <button type="button" class="nav-home-btn" id="navHomeBtn" title="Return to Home Catalogue">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+          <span>Home</span>
+        </button>
 
-<div class="container">
-
-  <section id="playerSection">
-    <div class="player-box">
-      <div class="player-header">
-        <strong id="playingTitle">Now Playing</strong>
-        <button class="close-btn" onclick="closePlayer()">✕ Close</button>
+        <nav class="category-tabs" id="categoryTabs" aria-label="Category filter">
+          <button type="button" class="tab-btn active" data-category="all">
+            All <span class="tab-count" id="countTabAll">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-category="movie">
+            Movies <span class="tab-count" id="countTabMovies">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-category="series">
+            Series <span class="tab-count" id="countTabSeries">0</span>
+          </button>
+        </nav>
       </div>
-      <iframe id="videoFrame" src="about:blank"
-        allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-        allowfullscreen referrerpolicy="no-referrer"></iframe>
+
+      <div class="navbar-right">
+        <div class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.41 1.41-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search titles, genres, year, language, quality..."
+            autocomplete="off"
+            aria-label="Search movies and series"
+          />
+          <button type="button" id="clearSearchBtn" class="search-clear hidden" aria-label="Clear search">
+            &times;
+          </button>
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </div>
+      </div>
     </div>
-  </section>
+  </header>
 
-  <section class="panel" id="recentSection">
-    <div class="recent-header">
-      <h2 class="heading">🕒 Recently Watched</h2>
-      <button class="clear-btn" onclick="clearRecent()">Clear</button>
+  <main class="main-content" id="mainContent">
+    <!-- Loading Indicator -->
+    <section class="state-section container" id="loadingState" aria-live="polite">
+      <div class="loading-banner">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>
+          <h2>Loading HDHUB4U Catalogue...</h2>
+          <p id="loadingStatusText">Fetching catalogue, movie Playdrive links, and series episodes.</p>
+        </div>
+      </div>
+      <div class="skeleton-grid" aria-hidden="true">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+    </section>
+
+    <!-- Error State -->
+    <section class="state-section container hidden" id="errorState" role="alert">
+      <div class="error-card">
+        <div class="error-icon" aria-hidden="true">!</div>
+        <h2>Unable to Load Catalogue Data</h2>
+        <p id="errorMessage">An unexpected error occurred while reading the JSON data files.</p>
+        <div class="error-hint" id="errorHint">
+          <strong>Tip:</strong> Browsers block <code>fetch()</code> requests over <code>file://</code>. Start a local server in this folder (e.g. <code>python -m http.server 8080</code>) and open <code>http://localhost:8080</code>.
+        </div>
+        <button type="button" class="btn btn-primary" id="retryLoadBtn">Retry Loading</button>
+      </div>
+    </section>
+
+    <!-- Catalogue Home View -->
+    <section class="catalogue-view hidden" id="catalogueView">
+      <!-- Featured Spotlight (dynamically populated from catalogue) -->
+      <section class="hero-spotlight" id="heroSpotlight" aria-label="Featured title">
+        <div class="hero-backdrop" id="heroBackdrop"></div>
+        <div class="hero-gradient"></div>
+        <div class="hero-inner container">
+          <div class="hero-content">
+            <div class="hero-badges" id="heroBadges"></div>
+            <h1 class="hero-title" id="heroTitle"></h1>
+            <p class="hero-meta" id="heroMeta"></p>
+            <div class="hero-actions" id="heroActions"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Catalogue Summary + Facet Filters -->
+      <section class="toolbar container" aria-label="Catalogue statistics and filters">
+        <div class="stats-strip" id="statsStrip">
+          <div class="stat-pill">
+            <span class="stat-label">Movies</span>
+            <strong class="stat-value" id="statMoviesCount">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Series</span>
+            <strong class="stat-value" id="statSeriesCount">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Playable</span>
+            <strong class="stat-value stat-accent" id="statPlayableCount">0</strong>
+          </div>
+          <div class="stat-pill hidden" id="statUnavailablePill">
+            <span class="stat-label">Unavailable</span>
+            <strong class="stat-value stat-muted" id="statUnavailableCount">0</strong>
+          </div>
+        </div>
+
+        <div class="filter-controls">
+          <select id="genreFilter" class="filter-select" aria-label="Filter by genre">
+            <option value="">All Genres</option>
+          </select>
+          <select id="yearFilter" class="filter-select" aria-label="Filter by year">
+            <option value="">All Years</option>
+          </select>
+          <select id="qualityFilter" class="filter-select" aria-label="Filter by quality">
+            <option value="">All Qualities</option>
+          </select>
+          <button type="button" id="resetFiltersBtn" class="btn btn-ghost hidden">Reset Filters</button>
+        </div>
+      </section>
+
+      <!-- Results Count Bar -->
+      <div class="results-header container">
+        <p class="results-summary" id="resultsSummary">Showing 0 titles</p>
+      </div>
+
+      <!-- Poster Grid -->
+      <section class="catalogue-grid container" id="catalogueGrid" aria-label="Movies and series catalogue"></section>
+
+      <!-- No Results Message -->
+      <section class="no-results container hidden" id="noResultsState">
+        <div class="no-results-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.41 1.41-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/>
+          </svg>
+          <h3>No matching titles found</h3>
+          <p id="noResultsText">Try adjusting your search query or active category/metadata filters.</p>
+          <button type="button" class="btn btn-primary" id="noResultsResetBtn">Show All Titles</button>
+        </div>
+      </section>
+
+      <!-- Pagination / Load More -->
+      <div class="pagination-bar container hidden" id="paginationBar">
+        <p class="pagination-info" id="paginationInfo"></p>
+        <div class="pagination-actions">
+          <button type="button" class="btn btn-secondary" id="loadMoreBtn">Load More Titles</button>
+          <button type="button" class="btn btn-ghost" id="showAllBtn">Show All</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Series Details & Episodes View -->
+    <section class="series-view hidden" id="seriesView" aria-label="Series details and episodes">
+      <div class="series-backdrop" id="seriesBackdrop"></div>
+      <div class="series-backdrop-fade"></div>
+
+      <div class="series-container container">
+        <div class="series-topbar">
+          <button type="button" class="btn btn-secondary back-btn" id="seriesBackBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59Z"/></svg>
+            <span>Back</span>
+          </button>
+          <button type="button" class="btn btn-ghost home-btn" id="seriesHomeBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+            <span>Home</span>
+          </button>
+        </div>
+
+        <div class="series-hero" id="seriesHero">
+          <div class="series-poster-wrap">
+            <img id="seriesPoster" class="series-poster" src="" alt="" />
+          </div>
+          <div class="series-info">
+            <div class="series-badges" id="seriesBadges"></div>
+            <h1 class="series-title" id="seriesTitle"></h1>
+            <div class="series-meta-row" id="seriesMetaRow"></div>
+            <p class="series-description" id="seriesDescription"></p>
+            <div class="series-stats-row" id="seriesStatsRow"></div>
+          </div>
+        </div>
+
+        <div class="episodes-section" id="episodesSection">
+          <div class="episodes-header">
+            <div class="seasons-heading">
+              <h2>Episodes</h2>
+              <span class="season-episode-count" id="seasonEpisodeCount"></span>
+            </div>
+            <div class="season-selector" id="seasonSelector" role="tablist" aria-label="Select season"></div>
+          </div>
+
+          <div class="episode-list" id="episodeList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-logo small"><span class="brand-mark">HD</span><span class="brand-text">HUB4U</span></span>
+        <span class="footer-summary" id="footerSummary">Loading catalogue summary...</span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="backToTopBtn">Back to Top &uarr;</button>
     </div>
-    <div class="recent-list" id="recentList"></div>
-  </section>
+  </footer>
 
-  <section class="panel">
-    <h2 class="heading">📺 Web Series</h2>
-    <div id="seriesContainer"></div>
-  </section>
-
-  <section class="panel">
-    <h2 class="heading">🎬 All Movies</h2>
-    <input class="search-box" id="searchInput"
-      type="search" placeholder="🔍 Search movies by name, year, or language..."
-      oninput="filterMovies()">
-    <div class="filter-row" id="langFilters"></div>
-    <p id="resultCount" style="color:#aaa;font-size:13px;margin-bottom:14px"></p>
-    <div class="movie-grid" id="movieGrid"></div>
-    <div class="empty" id="emptyMessage">No movies found!</div>
-  </section>
-
-</div>
-
-<footer>MY ENTERTAINMENT © 2026</footer>
-
-<script>
-const movies = [
-  ["Ant-Man",2015,"https://image.tmdb.org/t/p/w342/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg","tt0478970","EN, HI, TA, TE, ML"],
-  ["Guardians of the Galaxy",2014,"https://image.tmdb.org/t/p/w342/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg","tt2015381","EN, HI, TA, TE"],
-  ["The Avengers",2012,"https://image.tmdb.org/t/p/w342/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg","tt0848228","EN, HI, TA, TE"],
-  ["The Incredible Hulk",2008,"https://image.tmdb.org/t/p/w342/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg","tt0800080","EN, HI, TA, TE"],
-  ["Marco",2024,"https://image.tmdb.org/t/p/w342/il3ao5gcF6fZNqo1o9o7lusmEyU.jpg","tt29383379","HI, TA, TE, ML, KN"],
-  ["Vikram",2022,"https://image.tmdb.org/t/p/w342/774UV1aCURb4s4JfEFg3IEMu5Zj.jpg","tt9179430","HI, TA, TE, ML, KN"],
-  ["Game Changer",2025,"https://image.tmdb.org/t/p/w342/qtOGsZoLW7QceqKmsOy5nSM6Aik.jpg","tt14209618","HI, TA, TE, ML, KN"],
-  ["Chhichhore",2019,"https://image.tmdb.org/t/p/w342/56snL7jpuKS80WBSXJCg59XdvM3.jpg","tt9052870","HI"],
-  ["Sabdham",2025,"https://image.tmdb.org/t/p/w342/qx34MnUVrbZVMgWITPvzC4YxLa8.jpg","tt24330430","HI, TA, TE, ML"],
-  ["The Mitchells vs. the Machines",2021,"https://image.tmdb.org/t/p/w342/mI2Di7HmskQQ34kz0iau6J1vr70.jpg","tt7979580","EN, HI"],
-  ["Pravinkoodu Shappu",2025,"https://image.tmdb.org/t/p/w342/19RY8hiPUklE2UrjQrUiSgyVO5f.jpg","tt32539176","HI, TA, TE, ML, KN"],
-  ["Bromance",2025,"https://image.tmdb.org/t/p/w342/2xzgtY0d7xbqeTWdF3tDgd5WeVM.jpg","tt32135710","HI, TA, TE, ML"],
-  ["Chhaava",2025,"https://image.tmdb.org/t/p/w342/ubRsrzb6NRW8YhVTJ6jG1kpNvCi.jpg","tt27922706","HI"],
-  ["The Diplomat",2025,"https://image.tmdb.org/t/p/w342/uwl9Y4px8TTIQK4N19k6gnW1RnX.jpg","tt26229612","HI"],
-  ["Phule",2025,"https://image.tmdb.org/t/p/w342/A3Jv2F0p56E3XxX8CSRHbgMDEDI.jpg","tt21108804","HI"],
-  ["L2: Empuraan",2025,"https://image.tmdb.org/t/p/w342/rlK1u6zJp8AJ93XX8dgiZVsE5w8.jpg","tt10505918","HI, TA, TE, ML, KN"],
-  ["HIT: The Third Case",2025,"https://image.tmdb.org/t/p/w342/wT9tGyFol4RBwkjESXUWeBdnLJn.jpg","tt23804696","HI, TA, TE, ML, KN"],
-  ["Maranamass",2025,"https://image.tmdb.org/t/p/w342/erU6DGyYGEFrnE4reiGX3pytU2e.jpg","tt32065993","HI, TA, TE, ML, KN"],
-  ["Thudarum",2025,"https://image.tmdb.org/t/p/w342/uOTDBabtxHA6szYKQNQe9Y7rFlv.jpg","tt31969600","HI, TA, TE, ML, KN"],
-  ["Retro",2025,"https://image.tmdb.org/t/p/w342/505IHyFUTxvim6LZmn9TMkOjkqr.jpg","tt31945132","HI, TA, TE, ML, KN"],
-  ["Stolen",2023,"https://image.tmdb.org/t/p/w342/xR5Endhjm4soY6fPgXY0jrpDZvL.jpg","tt28494851","HI"],
-  ["Tourist Family",2025,"https://image.tmdb.org/t/p/w342/rEffPihtdQXiXfRdfq7pPM5JDqa.jpg","tt34915705","HI, TA, TE, ML, KN"],
-  ["Narivetta",2025,"https://image.tmdb.org/t/p/w342/3xhdWk6y5hVUAOhW7MsBMA7wb10.jpg","tt28479285","HI, TA, TE, ML, KN"],
-  ["Moonwalk",2025,"https://image.tmdb.org/t/p/w342/72UnYskIKh9LTVIIV9wmDjTsB6d.jpg","tt14177202","HI, TA, TE, ML, KN"],
-  ["Baby & Baby",2025,"https://image.tmdb.org/t/p/w342/rn2zLW90eooVKuDRt5h8oLZRHwA.jpg","tt35124777","HI, TA"],
-  ["Scene",2026,"https://image.tmdb.org/t/p/w342/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg","tt38192494","HI, TA, TE, ML, KN"],
-  ["Orijinal",2026,"https://image.tmdb.org/t/p/w342/6awkjiQxV4y8R19cDuHvBg85iyK.jpg","tt43986787","HI, ML"],
-  ["Clayface",2026,"https://image.tmdb.org/t/p/w342/9l1NuFjel2j89hiuiJbsxfblqjy.jpg","tt34890576","EN, HI"],
-  ["Alita: Battle Angel",2019,"https://image.tmdb.org/t/p/w342/xRWht48C2V8XNfzvPehyClOvDni.jpg","tt0437086","EN, HI, TA, TE"],
-  ["The Gorge",2025,"https://image.tmdb.org/t/p/w342/7iMBZzVZtG0oBug4TfqDb9ZxAOa.jpg","tt13654226","EN"]
-];
-
-// Add new series here: { name, id, seasons: [epCountS1, epCountS2, ...] }
-const seriesList = [
-  { name: "DARK", id: "tt5753856", seasons: [6] },
-  { name: "PANCHAYAT", id: "tt12004706", seasons: [8, 8, 8, 8, 8] }
-];
-
-const RECENT_KEY = "my_entertainment_recent";
-let selectedLang = "ALL";
-let activeEpisodeBtn = null;
-
-function pad2(n) {
-  return String(n).padStart(2, "0");
-}
-
-function getRecent() {
-  try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function saveRecent(title, url) {
-  try {
-    const items = getRecent().filter(item => item.url !== url);
-    items.unshift({ title, url });
-    localStorage.setItem(RECENT_KEY, JSON.stringify(items.slice(0, 6)));
-  } catch {
-    // Ignore storage errors if blocked by browser settings
-  }
-  renderRecent();
-}
-
-function clearRecent() {
-  try {
-    localStorage.removeItem(RECENT_KEY);
-  } catch {}
-  renderRecent();
-}
-
-function renderRecent() {
-  const items = getRecent();
-  const section = document.getElementById("recentSection");
-  const list = document.getElementById("recentList");
-  list.innerHTML = "";
-  if (!items.length) {
-    section.style.display = "none";
-    return;
-  }
-  section.style.display = "block";
-  items.forEach(item => {
-    const btn = document.createElement("button");
-    btn.className = "recent-pill";
-    btn.textContent = "▶ " + item.title;
-    btn.onclick = () => playVideo(item.title, item.url);
-    list.appendChild(btn);
-  });
-}
-
-function playVideo(title, url, epBtn = null) {
-  if (activeEpisodeBtn) activeEpisodeBtn.classList.remove("active");
-  activeEpisodeBtn = epBtn;
-  if (activeEpisodeBtn) activeEpisodeBtn.classList.add("active");
-
-  document.getElementById("playingTitle").textContent = "▶ " + title;
-  document.getElementById("videoFrame").src = url;
-  const player = document.getElementById("playerSection");
-  player.style.display = "block";
-  player.scrollIntoView({ behavior: "smooth" });
-  saveRecent(title, url);
-}
-
-function closePlayer() {
-  if (activeEpisodeBtn) activeEpisodeBtn.classList.remove("active");
-  activeEpisodeBtn = null;
-  document.getElementById("videoFrame").src = "about:blank";
-  document.getElementById("playerSection").style.display = "none";
-}
-
-function renderSeries() {
-  const container = document.getElementById("seriesContainer");
-  container.innerHTML = "";
-
-  seriesList.forEach(series => {
-    const card = document.createElement("div");
-    card.className = "series-card";
-
-    const toggleBtn = document.createElement("button");
-    toggleBtn.className = "series-btn";
-    const labelSpan = document.createElement("span");
-    labelSpan.textContent = series.name;
-    const arrowSpan = document.createElement("span");
-    arrowSpan.textContent = "▼";
-    toggleBtn.append(labelSpan, arrowSpan);
-
-    const episodesBox = document.createElement("div");
-    episodesBox.className = "episodes";
-
-    toggleBtn.onclick = () => {
-      const open = episodesBox.classList.toggle("show");
-      arrowSpan.textContent = open ? "▲" : "▼";
-    };
-
-    series.seasons.forEach((epCount, idx) => {
-      const seasonNum = idx + 1;
-      const seasonTitle = document.createElement("div");
-      seasonTitle.className = "season-title";
-      seasonTitle.textContent = "SEASON " + seasonNum;
-      episodesBox.appendChild(seasonTitle);
-
-      const grid = document.createElement("div");
-      grid.className = "episode-grid";
-
-      for (let ep = 1; ep <= epCount; ep++) {
-        const epBtn = document.createElement("button");
-        epBtn.className = "episode-btn";
-        epBtn.textContent = "Episode " + ep;
-        const url = `https://play4u.org/series/${series.id}/s-${pad2(seasonNum)}/ep-${pad2(ep)}`;
-        epBtn.onclick = () => playVideo(`${series.name} S${seasonNum} E${ep}`, url, epBtn);
-        grid.appendChild(epBtn);
-      }
-
-      episodesBox.appendChild(grid);
-    });
-
-    card.append(toggleBtn, episodesBox);
-    container.appendChild(card);
-  });
-}
-
-function renderLangFilters() {
-  const langs = new Set(["ALL"]);
-  movies.forEach(m => {
-    m[4].split(",").map(l => l.trim()).forEach(l => langs.add(l));
-  });
-
-  const row = document.getElementById("langFilters");
-  row.innerHTML = "";
-  langs.forEach(lang => {
-    const btn = document.createElement("button");
-    btn.className = "filter-btn" + (lang === selectedLang ? " active" : "");
-    btn.textContent = lang === "ALL" ? "All Languages" : lang;
-    btn.onclick = () => {
-      selectedLang = lang;
-      renderLangFilters();
-      filterMovies();
-    };
-    row.appendChild(btn);
-  });
-}
-
-function renderMovies(list) {
-  const grid = document.getElementById("movieGrid");
-  grid.innerHTML = "";
-  list.forEach(([name, year, poster, id, langs]) => {
-    const card = document.createElement("article");
-    card.className = "movie-card";
-
-    const img = document.createElement("img");
-    img.src = poster;
-    img.alt = name;
-    img.loading = "lazy";
-
-    const info = document.createElement("div");
-    info.className = "movie-info";
-
-    const title = document.createElement("strong");
-    title.textContent = name;
-
-    const details = document.createElement("p");
-    details.textContent = `${year} · ${langs}`;
-
-    const watch = document.createElement("span");
-    watch.className = "watch-label";
-    watch.textContent = "▶ Watch movie";
-
-    info.append(title, details, watch);
-    card.append(img, info);
-    card.onclick = () => playVideo(name, `https://play4u.org/watch/${id}`);
-    grid.appendChild(card);
-  });
-
-  document.getElementById("resultCount").textContent =
-    `Showing ${list.length} of ${movies.length} movies`;
-  document.getElementById("emptyMessage").style.display =
-    list.length ? "none" : "block";
-}
-
-function filterMovies() {
-  const q = document.getElementById("searchInput").value.toLowerCase().trim();
-  const filtered = movies.filter(m => {
-    const matchesSearch =
-      !q ||
-      m[0].toLowerCase().includes(q) ||
-      String(m[1]).includes(q) ||
-      m[4].toLowerCase().includes(q);
-
-    const movieLangs = m[4].split(",").map(l => l.trim());
-    const matchesLang = selectedLang === "ALL" || movieLangs.includes(selectedLang);
-
-    return matchesSearch && matchesLang;
-  });
-  renderMovies(filtered);
-}
-
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape") closePlayer();
-});
-
-renderRecent();
-renderSeries();
-renderLangFilters();
-filterMovies();
-</script>
+  <script src="script.js"></script>
 </body>
 </html>
