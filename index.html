@@ -1,52 +1,347 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Series & Movies Library</title>
 
-    <title>Video Player</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+body {
+    background: #090b12;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
 
-        html, body {
-            width: 100%;
-            height: 100%;
-            background: #000;
-            overflow: hidden;
-        }
+header {
+    padding: 25px 15px;
+    text-align: center;
+    background: linear-gradient(135deg, #191d32, #10121d);
+    border-bottom: 1px solid #292e43;
+}
 
-        .player {
-            width: 100%;
-            height: 100%;
-            background: #000;
-        }
+header h1 {
+    font-size: 27px;
+    color: #fff;
+}
 
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-            background: #000;
-        }
-    </style>
+header p {
+    margin-top: 8px;
+    color: #a6aabe;
+    font-size: 13px;
+}
+
+.container {
+    width: 95%;
+    max-width: 850px;
+    margin: 25px auto;
+}
+
+.panel {
+    background: #141725;
+    border: 1px solid #282d42;
+    border-radius: 13px;
+    padding: 18px;
+    margin-bottom: 25px;
+}
+
+.panel-title {
+    font-size: 21px;
+    margin-bottom: 17px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #30354b;
+}
+
+.series-card, .movie-card {
+    background: #1c2031;
+    border: 1px solid #30364d;
+    border-radius: 10px;
+    margin-bottom: 13px;
+    overflow: hidden;
+}
+
+.series-header {
+    width: 100%;
+    border: none;
+    color: white;
+    background: transparent;
+    text-align: left;
+    padding: 17px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.series-header:hover {
+    background: #262c42;
+}
+
+.arrow {
+    color: #929bb7;
+    transition: 0.2s;
+}
+
+.series-header.active .arrow {
+    transform: rotate(180deg);
+}
+
+.episodes {
+    display: none;
+    padding: 5px 15px 17px;
+    border-top: 1px solid #30364d;
+}
+
+.episodes.show {
+    display: block;
+}
+
+.season-title {
+    font-size: 14px;
+    color: #aab4d0;
+    margin: 13px 0 10px;
+}
+
+.episode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 9px;
+}
+
+.episode-btn {
+    background: #292f48;
+    color: white;
+    border: 1px solid #3a4363;
+    border-radius: 7px;
+    padding: 11px 5px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.episode-btn:hover {
+    background: #5542c5;
+    border-color: #7664f5;
+}
+
+.movie-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    gap: 12px;
+}
+
+.movie-name {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.movie-sub {
+    color: #929bb7;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.watch-btn {
+    background: #6552dc;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    padding: 11px 18px;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.watch-btn:hover {
+    background: #806ef4;
+}
+
+footer {
+    text-align: center;
+    color: #747b91;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width: 450px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+    .episode-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="player">
-    <iframe
-        src="https://play4u.org/"
-        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-        allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin">
-    </iframe>
+<header>
+    <h1>MY ENTERTAINMENT</h1>
+    <p>Series & Movies Library</p>
+</header>
+
+<div class="container">
+
+    <!-- SERIES PANEL -->
+    <section class="panel">
+        <h2 class="panel-title">📺 Web Series</h2>
+
+        <!-- DARK -->
+        <div class="series-card">
+            <button class="series-header" onclick="toggleSeries(this)">
+                <span>DARK</span>
+                <span class="arrow">▼</span>
+            </button>
+
+            <div class="episodes">
+                <div class="season-title">SEASON 1</div>
+                <div class="episode-grid" id="darkEpisodes"></div>
+            </div>
+        </div>
+
+        <!-- PANCHAYAT -->
+        <div class="series-card">
+            <button class="series-header" onclick="toggleSeries(this)">
+                <span>PANCHAYAT</span>
+                <span class="arrow">▼</span>
+            </button>
+
+            <div class="episodes" id="panchayatEpisodes"></div>
+        </div>
+
+    </section>
+
+    <!-- MOVIES PANEL -->
+    <section class="panel">
+        <h2 class="panel-title">🎬 Movies</h2>
+
+        <div class="movie-card">
+            <div>
+                <div class="movie-name">SCENE</div>
+                <div class="movie-sub">Movie</div>
+            </div>
+            <button class="watch-btn"
+                onclick="openMovie('https://play4u.org/watch/tt38192494')">
+                Watch
+            </button>
+        </div>
+
+        <div class="movie-card">
+            <div>
+                <div class="movie-name">DRISHYAM 3</div>
+                <div class="movie-sub">The Conclusion</div>
+            </div>
+            <button class="watch-btn"
+                onclick="openMovie('https://play4u.org/watch/tt27050858')">
+                Watch
+            </button>
+        </div>
+
+    </section>
+
 </div>
+
+<footer>
+    MY ENTERTAINMENT LIBRARY
+</footer>
+
+<script>
+
+// Toggle series episodes
+function toggleSeries(button) {
+    const content = button.nextElementSibling;
+
+    content.classList.toggle("show");
+    button.classList.toggle("active");
+}
+
+// Open selected episode in a new tab
+function openEpisode(url) {
+    window.open(url, "_blank", "noopener");
+}
+
+// Open movie
+function openMovie(url) {
+    window.open(url, "_blank", "noopener");
+}
+
+// DARK SEASON 1 - EPISODES 1 TO 6
+const darkContainer = document.getElementById("darkEpisodes");
+
+for (let ep = 1; ep <= 6; ep++) {
+    const button = document.createElement("button");
+
+    button.className = "episode-btn";
+    button.textContent = "Episode " + ep;
+
+    button.onclick = () => {
+        const url =
+            "https://play4u.org/series/tt5753856/s-01/ep-" +
+            String(ep).padStart(2, "0");
+
+        openEpisode(url);
+    };
+
+    darkContainer.appendChild(button);
+}
+
+// PANCHAYAT - 5 SEASONS, 8 EPISODES EACH
+const panchayatContainer =
+    document.getElementById("panchayatEpisodes");
+
+for (let season = 1; season <= 5; season++) {
+
+    const title = document.createElement("div");
+    title.className = "season-title";
+    title.textContent = "SEASON " + season;
+
+    panchayatContainer.appendChild(title);
+
+    const grid = document.createElement("div");
+    grid.className = "episode-grid";
+
+    for (let ep = 1; ep <= 8; ep++) {
+
+        const button = document.createElement("button");
+
+        button.className = "episode-btn";
+        button.textContent = "Episode " + ep;
+
+        button.onclick = () => {
+
+            const url =
+                "https://play4u.org/series/tt12004706/s-" +
+                String(season).padStart(2, "0") +
+                "/ep-" +
+                String(ep).padStart(2, "0");
+
+            openEpisode(url);
+        };
+
+        grid.appendChild(button);
+    }
+
+    panchayatContainer.appendChild(grid);
+}
+
+</script>
 
 </body>
 </html>
