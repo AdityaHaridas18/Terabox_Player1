@@ -222,6 +222,55 @@
         </div>
       </div>
     </section>
+
+    <!-- Same-Tab Watching Screen -->
+    <section class="watch-view hidden" id="watchView" aria-label="Video player">
+      <div class="watch-container container">
+        <div class="watch-topbar">
+          <div class="watch-nav-group">
+            <button type="button" class="btn btn-secondary back-btn" id="watchBackBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59Z"/></svg>
+              <span id="watchBackLabel">Back</span>
+            </button>
+            <button type="button" class="btn btn-ghost home-btn" id="watchHomeBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+              <span>Home</span>
+            </button>
+          </div>
+
+          <a href="#" class="btn btn-ghost btn-sm" id="watchDirectLink" target="_self">
+            Open Player Fullscreen in This Tab
+          </a>
+        </div>
+
+        <div class="player-frame-wrap">
+          <iframe
+            id="playerIframe"
+            class="player-iframe"
+            src="about:blank"
+            title="Playdrive Video Player"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowfullscreen
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </div>
+
+        <div class="watch-info-card">
+          <div class="watch-info-header">
+            <div>
+              <div class="watch-badges" id="watchBadges"></div>
+              <h1 class="watch-title" id="watchTitle"></h1>
+              <p class="watch-meta" id="watchMeta"></p>
+            </div>
+            <div class="watch-episode-nav hidden" id="watchEpisodeNav">
+              <button type="button" class="btn btn-secondary btn-sm" id="watchPrevEpBtn">&larr; Prev Episode</button>
+              <button type="button" class="btn btn-primary btn-sm" id="watchNextEpBtn">Next Episode &rarr;</button>
+            </div>
+          </div>
+          <p class="watch-description hidden" id="watchDescription"></p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">

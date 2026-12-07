@@ -53,6 +53,7 @@
     qualityFilter: "",
     currentSeriesItem: null,
     activeSeasonNumber: null,
+    currentWatch: null,
     savedScrollY: 0,
     stats: {
       totalCatalogue: 0,
@@ -128,6 +129,20 @@
     seasonEpisodeCount: document.getElementById("seasonEpisodeCount"),
     seasonSelector: document.getElementById("seasonSelector"),
     episodeList: document.getElementById("episodeList"),
+
+    watchView: document.getElementById("watchView"),
+    watchBackBtn: document.getElementById("watchBackBtn"),
+    watchBackLabel: document.getElementById("watchBackLabel"),
+    watchHomeBtn: document.getElementById("watchHomeBtn"),
+    watchDirectLink: document.getElementById("watchDirectLink"),
+    playerIframe: document.getElementById("playerIframe"),
+    watchBadges: document.getElementById("watchBadges"),
+    watchTitle: document.getElementById("watchTitle"),
+    watchMeta: document.getElementById("watchMeta"),
+    watchEpisodeNav: document.getElementById("watchEpisodeNav"),
+    watchPrevEpBtn: document.getElementById("watchPrevEpBtn"),
+    watchNextEpBtn: document.getElementById("watchNextEpBtn"),
+    watchDescription: document.getElementById("watchDescription"),
 
     footerSummary: document.getElementById("footerSummary"),
     backToTopBtn: document.getElementById("backToTopBtn")
@@ -699,6 +714,7 @@
     if (isLoading) {
       dom.catalogueView.classList.add("hidden");
       dom.seriesView.classList.add("hidden");
+      dom.watchView.classList.add("hidden");
     }
   }
 
@@ -706,6 +722,7 @@
     dom.errorState.classList.remove("hidden");
     dom.catalogueView.classList.add("hidden");
     dom.seriesView.classList.add("hidden");
+    dom.watchView.classList.add("hidden");
     dom.errorMessage.textContent = err?.message || "Failed to load the required JSON files.";
     const isFileProto = window.location.protocol === "file:";
     dom.errorHint.classList.toggle("hidden", !isFileProto && !String(err?.message).includes("Failed to fetch"));
@@ -822,16 +839,18 @@
 
     dom.heroActions.innerHTML = "";
     if (featured.type === "movie" && featured.playdriveStatus === "available") {
-      const watchLink = document.createElement("a");
-      watchLink.className = "btn btn-primary";
-      watchLink.href = featured.playdriveUrl;
-      watchLink.target = "_blank";
-      watchLink.rel = "noopener noreferrer";
-      watchLink.innerHTML = `
+      const watchBtn = document.createElement("a");
+      watchBtn.className = "btn btn-primary";
+      watchBtn.href = `#watch/movie/${encodeURIComponent(featured.id)}`;
+      watchBtn.innerHTML = `
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        <span>Watch Movie on Playdrive</span>
+        <span>Watch Movie</span>
       `;
-      dom.heroActions.appendChild(watchLink);
+      watchBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openWatchMovie(featured, true);
+      });
+      dom.heroActions.appendChild(watchBtn);
     } else if (featured.type === "series") {
       const viewBtn = document.createElement("button");
       viewBtn.type = "button";
@@ -934,17 +953,19 @@
     const isPlayableMovie = isMovie && item.playdriveStatus === "available" && Boolean(item.playdriveUrl);
     const isSeries = !isMovie;
 
-    // Playable movies use a native <a target="_blank"> so they always open Playdrive in a new tab
-    // and never redirect or replace the current catalogue tab.
+    // Playable movies open in the same tab inside the Watch screen so users (especially on mobile)
+    // stay in the same tab with Back and Home buttons.
     const card = isPlayableMovie ? document.createElement("a") : document.createElement("article");
     card.className = "media-card";
 
     if (isPlayableMovie) {
-      card.href = item.playdriveUrl;
-      card.target = "_blank";
-      card.rel = "noopener noreferrer";
+      card.href = `#watch/movie/${encodeURIComponent(item.id)}`;
       card.classList.add("is-playable");
-      card.setAttribute("aria-label", `Watch ${item.title} on Playdrive (opens in a new tab)`);
+      card.setAttribute("aria-label", `Watch ${item.title}`);
+      card.addEventListener("click", (e) => {
+        e.preventDefault();
+        openWatchMovie(item, true);
+      });
     } else if (isSeries) {
       card.classList.add("is-series");
       card.tabIndex = 0;
@@ -1055,14 +1076,26 @@
      Series Details & Episode Browser View
      ========================================================= */
 
+  function stopPlayer() {
+    if (dom.playerIframe && dom.playerIframe.src !== "about:blank") {
+      dom.playerIframe.src = "about:blank";
+    }
+    state.currentWatch = null;
+  }
+
   function openSeriesView(seriesItem, pushHistory = true) {
     if (!seriesItem) return;
 
-    state.savedScrollY = window.scrollY;
+    stopPlayer();
+    if (dom.catalogueView && !dom.catalogueView.classList.contains("hidden")) {
+      state.savedScrollY = window.scrollY;
+    }
     state.currentSeriesItem = seriesItem;
 
     const seasons = seriesItem.seriesData?.seasons || [];
-    state.activeSeasonNumber = seasons.length ? seasons[0].seasonNumber : null;
+    if (!seasons.some((s) => s.seasonNumber === state.activeSeasonNumber)) {
+      state.activeSeasonNumber = seasons.length ? seasons[0].seasonNumber : null;
+    }
 
     if (pushHistory) {
       const targetHash = `#series/${encodeURIComponent(seriesItem.id)}`;
@@ -1074,20 +1107,147 @@
     renderSeriesDetails(seriesItem);
 
     dom.catalogueView.classList.add("hidden");
+    dom.watchView.classList.add("hidden");
     dom.seriesView.classList.remove("hidden");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function showHomeCatalogue(updateHash = true) {
+    stopPlayer();
     state.currentSeriesItem = null;
     dom.seriesView.classList.add("hidden");
+    dom.watchView.classList.add("hidden");
     dom.catalogueView.classList.remove("hidden");
 
-    if (updateHash && window.location.hash) {
+    if (updateHash && window.location.hash && window.location.hash !== "#home") {
       history.pushState({ view: "home" }, "", "#home");
     }
 
     window.scrollTo({ top: state.savedScrollY || 0, behavior: "instant" });
+  }
+
+  function openWatchMovie(movieItem, pushHistory = true) {
+    if (!movieItem || movieItem.playdriveStatus !== "available" || !movieItem.playdriveUrl) return;
+
+    if (!dom.catalogueView.classList.contains("hidden")) {
+      state.savedScrollY = window.scrollY;
+    }
+
+    state.currentWatch = { kind: "movie", item: movieItem };
+
+    if (pushHistory) {
+      const targetHash = `#watch/movie/${encodeURIComponent(movieItem.id)}`;
+      if (window.location.hash !== targetHash) {
+        history.pushState({ view: "watch-movie", id: movieItem.id }, "", targetHash);
+      }
+    }
+
+    dom.watchBackLabel.textContent = "Back to Home";
+    dom.watchDirectLink.href = movieItem.playdriveUrl;
+    dom.playerIframe.src = movieItem.playdriveUrl;
+
+    const badges = [`<span class="badge badge-movie">Movie</span>`];
+    if (movieItem.quality) {
+      const is4k = movieItem.quality.toUpperCase() === "4K" ? "is-4k" : "";
+      badges.push(`<span class="badge badge-quality ${is4k}">${escapeHtml(movieItem.quality)}</span>`);
+    }
+    if (movieItem.year) {
+      badges.push(`<span class="badge badge-quality">${escapeHtml(movieItem.year)}</span>`);
+    }
+    dom.watchBadges.innerHTML = badges.join("");
+    dom.watchTitle.textContent = movieItem.title;
+
+    const metaParts = [];
+    if (movieItem.genresList.length) metaParts.push(movieItem.genresList.join(" • "));
+    if (movieItem.languagesList.length) metaParts.push(`Audio: ${movieItem.languagesList.join(", ")}`);
+    dom.watchMeta.textContent = metaParts.join("  |  ");
+
+    dom.watchEpisodeNav.classList.add("hidden");
+    dom.watchDescription.classList.add("hidden");
+    dom.watchDescription.textContent = "";
+
+    dom.catalogueView.classList.add("hidden");
+    dom.seriesView.classList.add("hidden");
+    dom.watchView.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function openWatchEpisode(seriesItem, ep, pushHistory = true) {
+    if (!seriesItem || !ep || ep.playdriveStatus !== "available" || !ep.playdriveUrl) return;
+
+    state.currentSeriesItem = seriesItem;
+    state.activeSeasonNumber = ep.seasonNumber;
+    state.currentWatch = {
+      kind: "episode",
+      item: seriesItem,
+      seasonNumber: ep.seasonNumber,
+      episodeNumber: ep.episodeNumber
+    };
+
+    if (pushHistory) {
+      const targetHash = `#watch/series/${encodeURIComponent(seriesItem.id)}/${ep.seasonNumber}/${ep.episodeNumber}`;
+      if (window.location.hash !== targetHash) {
+        history.pushState(
+          { view: "watch-episode", id: seriesItem.id, s: ep.seasonNumber, e: ep.episodeNumber },
+          "",
+          targetHash
+        );
+      }
+    }
+
+    const epLabel = `S${String(ep.seasonNumber).padStart(2, "0")}E${String(ep.episodeNumber).padStart(2, "0")}`;
+    dom.watchBackLabel.textContent = "Back to Episodes";
+    dom.watchDirectLink.href = ep.playdriveUrl;
+    dom.playerIframe.src = ep.playdriveUrl;
+
+    const badges = [
+      `<span class="badge badge-series">Series</span>`,
+      `<span class="badge badge-quality">${escapeHtml(epLabel)}</span>`
+    ];
+    if (ep.duration) badges.push(`<span class="badge badge-quality">${escapeHtml(ep.duration)}</span>`);
+    if (seriesItem.quality) badges.push(`<span class="badge badge-quality">${escapeHtml(seriesItem.quality)}</span>`);
+    dom.watchBadges.innerHTML = badges.join("");
+
+    dom.watchTitle.textContent = `${seriesItem.title} — ${ep.title}`;
+
+    const metaParts = [`Season ${ep.seasonNumber}, Episode ${ep.episodeNumber}`];
+    if (seriesItem.genresList.length) metaParts.push(seriesItem.genresList.join(" • "));
+    if (seriesItem.languagesList.length) metaParts.push(`Audio: ${seriesItem.languagesList.join(", ")}`);
+    dom.watchMeta.textContent = metaParts.join("  |  ");
+
+    if (ep.description) {
+      dom.watchDescription.textContent = ep.description;
+      dom.watchDescription.classList.remove("hidden");
+    } else {
+      dom.watchDescription.textContent = "";
+      dom.watchDescription.classList.add("hidden");
+    }
+
+    // Configure Prev / Next Episode buttons within the series
+    const flatEpisodes = [];
+    for (const s of seriesItem.seriesData?.seasons || []) {
+      for (const candidate of s.episodes) {
+        if (candidate.playdriveStatus === "available" && candidate.playdriveUrl) {
+          flatEpisodes.push(candidate);
+        }
+      }
+    }
+    const idx = flatEpisodes.findIndex(
+      (c) => c.seasonNumber === ep.seasonNumber && c.episodeNumber === ep.episodeNumber
+    );
+    const prevEp = idx > 0 ? flatEpisodes[idx - 1] : null;
+    const nextEp = idx !== -1 && idx < flatEpisodes.length - 1 ? flatEpisodes[idx + 1] : null;
+
+    dom.watchEpisodeNav.classList.toggle("hidden", !prevEp && !nextEp);
+    dom.watchPrevEpBtn.disabled = !prevEp;
+    dom.watchNextEpBtn.disabled = !nextEp;
+    dom.watchPrevEpBtn.onclick = prevEp ? () => openWatchEpisode(seriesItem, prevEp, true) : null;
+    dom.watchNextEpBtn.onclick = nextEp ? () => openWatchEpisode(seriesItem, nextEp, true) : null;
+
+    dom.catalogueView.classList.add("hidden");
+    dom.seriesView.classList.add("hidden");
+    dom.watchView.classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function renderSeriesDetails(item) {
@@ -1229,13 +1389,15 @@
     if (isAvailable) {
       const watchBtn = document.createElement("a");
       watchBtn.className = "btn btn-primary btn-sm";
-      watchBtn.href = ep.playdriveUrl;
-      watchBtn.target = "_blank";
-      watchBtn.rel = "noopener noreferrer";
+      watchBtn.href = `#watch/series/${encodeURIComponent(state.currentSeriesItem.id)}/${ep.seasonNumber}/${ep.episodeNumber}`;
       watchBtn.innerHTML = `
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
         <span>Watch Episode</span>
       `;
+      watchBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openWatchEpisode(state.currentSeriesItem, ep, true);
+      });
       actionWrap.appendChild(watchBtn);
     } else {
       const unavail = document.createElement("span");
@@ -1256,6 +1418,32 @@
 
   function handleHashRoute() {
     const hash = window.location.hash || "";
+
+    if (hash.startsWith("#watch/movie/")) {
+      const id = decodeURIComponent(hash.slice("#watch/movie/".length));
+      const matched = state.moviesById.get(id);
+      if (matched && matched.playdriveStatus === "available") {
+        openWatchMovie(matched, false);
+        return;
+      }
+    }
+
+    if (hash.startsWith("#watch/series/")) {
+      const rest = hash.slice("#watch/series/".length).split("/");
+      if (rest.length >= 3) {
+        const id = decodeURIComponent(rest[0]);
+        const sNum = Number(rest[1]);
+        const eNum = Number(rest[2]);
+        const matchedSeries = state.seriesById.get(id);
+        const season = matchedSeries?.seriesData?.seasons?.find((s) => s.seasonNumber === sNum);
+        const ep = season?.episodes?.find((x) => x.episodeNumber === eNum);
+        if (matchedSeries && ep && ep.playdriveStatus === "available") {
+          openWatchEpisode(matchedSeries, ep, false);
+          return;
+        }
+      }
+    }
+
     if (hash.startsWith("#series/")) {
       const id = decodeURIComponent(hash.slice("#series/".length));
       const matched = state.seriesById.get(id);
@@ -1264,6 +1452,7 @@
         return;
       }
     }
+
     if (!dom.loadingState.classList.contains("hidden") || !dom.errorState.classList.contains("hidden")) {
       return;
     }
@@ -1324,7 +1513,7 @@
         tab.classList.toggle("active", tab === btn);
       }
 
-      if (!dom.seriesView.classList.contains("hidden")) {
+      if (!dom.seriesView.classList.contains("hidden") || !dom.watchView.classList.contains("hidden")) {
         showHomeCatalogue(true);
       }
       applyFiltersAndRender(true);
@@ -1334,7 +1523,7 @@
       state.searchQuery = dom.searchInput.value;
       dom.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
 
-      if (!dom.seriesView.classList.contains("hidden")) {
+      if (!dom.seriesView.classList.contains("hidden") || !dom.watchView.classList.contains("hidden")) {
         showHomeCatalogue(true);
       }
       applyFiltersAndRender(true);
@@ -1385,6 +1574,20 @@
     });
 
     dom.seriesHomeBtn.addEventListener("click", () => {
+      state.savedScrollY = 0;
+      showHomeCatalogue(true);
+    });
+
+    dom.watchBackBtn.addEventListener("click", () => {
+      const current = state.currentWatch;
+      if (current?.kind === "episode" && current.item) {
+        openSeriesView(current.item, true);
+      } else {
+        showHomeCatalogue(true);
+      }
+    });
+
+    dom.watchHomeBtn.addEventListener("click", () => {
       state.savedScrollY = 0;
       showHomeCatalogue(true);
     });
