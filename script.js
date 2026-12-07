@@ -802,6 +802,7 @@
 
   function renderFeaturedHero(items) {
     const featured =
+      items.find((i) => i.title.trim().toLowerCase() === "dark" && i.playdriveStatus === "available" && i.posterUrl) ||
       items.find((i) => i.playdriveStatus === "available" && i.posterUrl && i.quality === "4K") ||
       items.find((i) => i.playdriveStatus === "available" && i.posterUrl) ||
       items[0];

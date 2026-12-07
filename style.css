@@ -481,7 +481,7 @@ select {
    ========================================================= */
 .hero-spotlight {
   position: relative;
-  min-height: 360px;
+  min-height: 400px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -493,16 +493,16 @@ select {
   inset: 0;
   background-size: cover;
   background-position: center 22%;
-  filter: blur(22px) saturate(1.15) brightness(0.45);
-  transform: scale(1.12);
+  filter: saturate(1.08) brightness(0.75);
+  transform: scale(1.02);
 }
 
 .hero-gradient {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(8, 8, 8, 0.96) 0%, rgba(8, 8, 8, 0.72) 52%, rgba(8, 8, 8, 0.32) 100%),
-    linear-gradient(180deg, rgba(8, 8, 8, 0.25) 0%, rgba(8, 8, 8, 0.98) 100%);
+    linear-gradient(90deg, rgba(8, 8, 8, 0.94) 0%, rgba(8, 8, 8, 0.58) 52%, rgba(8, 8, 8, 0.16) 100%),
+    linear-gradient(180deg, rgba(8, 8, 8, 0.15) 0%, rgba(8, 8, 8, 0.96) 100%);
 }
 
 .hero-inner {
