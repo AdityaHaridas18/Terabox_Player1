@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const PAGE_SIZE = 48;
+  const PAGE_SIZE = 24;
 
   const DATA_FILES = {
     catalogue: "catalogue_pages_1_22.json",
@@ -660,12 +660,14 @@
 
             const totalEpisodes = processedSeasons.reduce((sum, s) => sum + s.episodes.length, 0);
             const availableEpisodes = processedSeasons.reduce((sum, s) => sum + s.availableCount, 0);
+            const firstLandscapeThumb = processedSeasons[0]?.episodes[0]?.thumbnailUrl || "";
 
             item.seriesData = {
               seasons: processedSeasons,
               totalSeasons: processedSeasons.length,
               totalEpisodes,
               availableEpisodes,
+              backdropUrl: firstLandscapeThumb,
               description: extractSeriesDescription(item, matchedSeries)
             };
 
@@ -812,7 +814,8 @@
       return;
     }
 
-    dom.heroBackdrop.style.backgroundImage = featured.posterUrl ? `url("${featured.posterUrl}")` : "none";
+    const backdropImage = featured.seriesData?.backdropUrl || featured.posterUrl;
+    dom.heroBackdrop.style.backgroundImage = backdropImage ? `url("${backdropImage}")` : "none";
     dom.heroTitle.textContent = featured.title;
 
     const badgesHtml = [];
@@ -913,11 +916,13 @@
     renderCatalogueGrid();
   }
 
-  function renderCatalogueGrid() {
+  function renderCatalogueGrid(appendFrom = 0) {
     const total = state.filteredItems.length;
-    const toShow = state.filteredItems.slice(0, state.visibleLimit);
+    const clampedLimit = Math.min(state.visibleLimit, total);
 
-    dom.catalogueGrid.innerHTML = "";
+    if (appendFrom === 0) {
+      dom.catalogueGrid.innerHTML = "";
+    }
 
     if (total === 0) {
       dom.noResultsState.classList.remove("hidden");
@@ -931,19 +936,20 @@
 
     dom.noResultsState.classList.add("hidden");
     dom.resultsSummary.textContent =
-      toShow.length < total
-        ? `Showing ${toShow.length} of ${total} matching titles`
+      clampedLimit < total
+        ? `Showing ${clampedLimit} of ${total} matching titles`
         : `Showing all ${total} ${total === 1 ? "title" : "titles"}`;
 
+    const slice = state.filteredItems.slice(appendFrom, clampedLimit);
     const fragment = document.createDocumentFragment();
-    for (const item of toShow) {
+    for (const item of slice) {
       fragment.appendChild(createMediaCard(item));
     }
     dom.catalogueGrid.appendChild(fragment);
 
-    if (toShow.length < total) {
+    if (clampedLimit < total) {
       dom.paginationBar.classList.remove("hidden");
-      dom.paginationInfo.textContent = `Loaded ${toShow.length} of ${total} titles`;
+      dom.paginationInfo.textContent = `Loaded ${clampedLimit} of ${total} titles`;
     } else {
       dom.paginationBar.classList.add("hidden");
     }
@@ -1252,7 +1258,8 @@
   }
 
   function renderSeriesDetails(item) {
-    dom.seriesBackdrop.style.backgroundImage = item.posterUrl ? `url("${item.posterUrl}")` : "none";
+    const seriesBg = item.seriesData?.backdropUrl || item.posterUrl;
+    dom.seriesBackdrop.style.backgroundImage = seriesBg ? `url("${seriesBg}")` : "none";
     dom.seriesPoster.src = item.posterUrl || "";
     dom.seriesPoster.alt = `${item.title} poster`;
     dom.seriesTitle.textContent = item.title;
@@ -1520,6 +1527,7 @@
       applyFiltersAndRender(true);
     });
 
+    let searchDebounceTimer = null;
     dom.searchInput.addEventListener("input", () => {
       state.searchQuery = dom.searchInput.value;
       dom.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
@@ -1527,7 +1535,10 @@
       if (!dom.seriesView.classList.contains("hidden") || !dom.watchView.classList.contains("hidden")) {
         showHomeCatalogue(true);
       }
-      applyFiltersAndRender(true);
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        applyFiltersAndRender(true);
+      }, 120);
     });
 
     dom.clearSearchBtn.addEventListener("click", () => {
@@ -1557,13 +1568,15 @@
     dom.noResultsResetBtn.addEventListener("click", resetAllFilters);
 
     dom.loadMoreBtn.addEventListener("click", () => {
+      const prevCount = Math.min(state.visibleLimit, state.filteredItems.length);
       state.visibleLimit += PAGE_SIZE;
-      renderCatalogueGrid();
+      renderCatalogueGrid(prevCount);
     });
 
     dom.showAllBtn.addEventListener("click", () => {
+      const prevCount = Math.min(state.visibleLimit, state.filteredItems.length);
       state.visibleLimit = state.filteredItems.length;
-      renderCatalogueGrid();
+      renderCatalogueGrid(prevCount);
     });
 
     dom.seriesBackBtn.addEventListener("click", () => {

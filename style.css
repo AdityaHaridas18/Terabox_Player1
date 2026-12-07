@@ -31,7 +31,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--bg-primary);
   color: var(--text-primary);
 }
@@ -45,7 +44,14 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
   line-height: 1.5;
+}
+
+a,
+button {
+  touch-action: manipulation;
 }
 
 a {
@@ -77,9 +83,7 @@ select {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(10, 10, 12, 0.96);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -481,28 +485,31 @@ select {
    ========================================================= */
 .hero-spotlight {
   position: relative;
-  min-height: 400px;
+  min-height: 410px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
+  background: #080808;
 }
 
 .hero-backdrop {
   position: absolute;
   inset: 0;
+  z-index: 0;
   background-size: cover;
-  background-position: center 22%;
-  filter: saturate(1.08) brightness(0.75);
-  transform: scale(1.02);
+  background-position: center center;
+  background-repeat: no-repeat;
+  filter: saturate(1.1) brightness(0.85);
 }
 
 .hero-gradient {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background:
-    linear-gradient(90deg, rgba(8, 8, 8, 0.94) 0%, rgba(8, 8, 8, 0.58) 52%, rgba(8, 8, 8, 0.16) 100%),
-    linear-gradient(180deg, rgba(8, 8, 8, 0.15) 0%, rgba(8, 8, 8, 0.96) 100%);
+    linear-gradient(90deg, rgba(8, 8, 8, 0.9) 0%, rgba(8, 8, 8, 0.45) 48%, rgba(8, 8, 8, 0.08) 100%),
+    linear-gradient(180deg, rgba(8, 8, 8, 0.1) 0%, rgba(8, 8, 8, 0.92) 100%);
 }
 
 .hero-inner {
@@ -646,21 +653,15 @@ select {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
-  box-shadow: var(--shadow-card);
-  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  content-visibility: auto;
+  contain-intrinsic-size: 280px;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .media-card.is-playable,
 .media-card.is-series {
   cursor: pointer;
-}
-
-.media-card.is-playable:hover,
-.media-card.is-series:hover {
-  transform: translateY(-6px);
-  background: var(--bg-card-hover);
-  border-color: rgba(255, 255, 255, 0.24);
-  box-shadow: var(--shadow-hover);
 }
 
 .media-card.is-unavailable {
@@ -681,13 +682,27 @@ select {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  transition: transform 0.28s ease;
 }
 
-.media-card.is-playable:hover .poster-img,
-.media-card.is-series:hover .poster-img {
-  transform: scale(1.06);
-  filter: brightness(0.76);
+@media (hover: hover) and (pointer: fine) {
+  .media-card.is-playable:hover,
+  .media-card.is-series:hover {
+    transform: translateY(-4px);
+    background: var(--bg-card-hover);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .media-card.is-playable:hover .poster-img,
+  .media-card.is-series:hover .poster-img {
+    transform: scale(1.04);
+    filter: brightness(0.78);
+  }
+
+  .media-card.is-playable:hover .card-hover-overlay,
+  .media-card.is-series:hover .card-hover-overlay {
+    opacity: 1;
+  }
 }
 
 .poster-fallback {
@@ -726,7 +741,6 @@ select {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  backdrop-filter: blur(8px);
 }
 
 .badge-movie {
@@ -774,13 +788,8 @@ select {
   align-items: center;
   justify-content: center;
   opacity: 0;
-  transition: opacity var(--transition);
+  transition: opacity 0.2s ease;
   pointer-events: none;
-}
-
-.media-card.is-playable:hover .card-hover-overlay,
-.media-card.is-series:hover .card-hover-overlay {
-  opacity: 1;
 }
 
 .play-pill {
@@ -883,11 +892,10 @@ select {
   top: 0;
   left: 0;
   right: 0;
-  height: 480px;
+  height: 440px;
   background-size: cover;
-  background-position: center 20%;
-  filter: blur(28px) saturate(1.15) brightness(0.32);
-  transform: scale(1.1);
+  background-position: center center;
+  opacity: 0.28;
   pointer-events: none;
 }
 
@@ -1059,13 +1067,16 @@ select {
   border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-subtle);
-  transition: all var(--transition);
+  content-visibility: auto;
+  contain-intrinsic-size: 130px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.episode-card.is-playable:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: var(--border-strong);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .episode-card.is-playable:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: var(--border-strong);
+  }
 }
 
 .episode-card.is-unavailable {
@@ -1296,41 +1307,167 @@ select {
 }
 
 @media (max-width: 720px) {
+  .container {
+    padding-inline: 12px;
+  }
+
   .navbar-inner {
     flex-direction: column;
     align-items: stretch;
+    gap: 8px;
+    padding-block: 8px;
+    min-height: 0;
   }
 
   .navbar-left {
     justify-content: space-between;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    font-size: 1.55rem;
+  }
+
+  .nav-home-btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .category-tabs {
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .category-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
 
   .navbar-right {
     max-width: none;
+    min-width: 0;
+  }
+
+  .search-input {
+    height: 38px;
+    font-size: 0.88rem;
+    padding-right: 40px;
+  }
+
+  .search-kbd {
+    display: none;
+  }
+
+  .search-clear {
+    right: 10px;
+  }
+
+  .hero-spotlight {
+    min-height: 240px;
+  }
+
+  .hero-inner {
+    padding-block: 24px 20px;
+  }
+
+  .toolbar {
+    padding-top: 14px;
+    gap: 10px;
+  }
+
+  .stats-strip {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .stats-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stat-pill {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+  }
+
+  .filter-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .filter-select {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+    padding: 0 8px;
+    font-size: 0.8rem;
+  }
+
+  .filter-controls .btn {
+    grid-column: 1 / -1;
   }
 
   .catalogue-grid {
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-    gap: 16px 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+
+  .card-body {
+    padding: 9px 10px 11px;
+    gap: 4px;
+  }
+
+  .card-title {
+    font-size: 0.86rem;
+  }
+
+  .card-meta-line,
+  .card-genres {
+    font-size: 0.72rem;
   }
 
   .series-hero {
     grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
   }
 
   .series-poster-wrap {
-    max-width: 210px;
+    max-width: 170px;
   }
 
   .episodes-section {
-    padding: 16px;
+    padding: 14px 12px;
   }
 
   .episode-card {
     grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 12px;
   }
 
   .episode-thumb-wrap {
     width: 100%;
+  }
+
+  .watch-view {
+    padding-top: 12px;
+  }
+
+  .watch-info-card {
+    padding: 14px;
   }
 }
