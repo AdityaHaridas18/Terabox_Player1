@@ -384,16 +384,32 @@
       return { status: "unavailable", url: null };
     }
 
-    const primary = validatePlaydriveUrl(ep.embed_url, "episode");
-    const secondary = validatePlaydriveUrl(ep.video_metadata?.embedUrl, "episode");
+    const rawCandidates = Array.isArray(ep.playdrive_candidates) ? ep.playdrive_candidates : [];
+    const seen = new Set();
+    const validCandidates = [];
 
-    if (primary && secondary && primary !== secondary) {
+    for (const candidate of rawCandidates) {
+      const valid = validatePlaydriveUrl(candidate, "episode");
+      if (valid && !seen.has(valid)) {
+        seen.add(valid);
+        validCandidates.push(valid);
+      }
+    }
+
+    for (const fieldUrl of [ep.playdrive_embed_url, ep.playdrive_url, ep.embed_url, ep.video_metadata?.embedUrl]) {
+      const valid = validatePlaydriveUrl(fieldUrl, "episode");
+      if (valid && !seen.has(valid)) {
+        seen.add(valid);
+        validCandidates.push(valid);
+      }
+    }
+
+    if (validCandidates.length > 1) {
       return { status: "review_needed", url: null };
     }
 
-    const resolvedUrl = primary || secondary;
-    if (resolvedUrl) {
-      return { status: "available", url: resolvedUrl };
+    if (validCandidates.length === 1) {
+      return { status: "available", url: validCandidates[0] };
     }
 
     return { status: "unavailable", url: null };
@@ -434,6 +450,15 @@
       .map((code) => LANGUAGE_LABELS[code] || code.toUpperCase());
   }
 
+  function extractEpisodeDuration(ep) {
+    const vmDur = formatDuration(ep.video_metadata?.duration);
+    if (vmDur) return vmDur;
+
+    const raw = ep.title ? String(ep.title).trim() : "";
+    const match = raw.match(/\s(\d+h(?:\s*\d+m)?|\d+m)$/i);
+    return match ? match[1] : "";
+  }
+
   function cleanEpisodeTitle(ep, seriesTitle) {
     const vmName = ep.video_metadata?.name ? String(ep.video_metadata.name).trim() : "";
     if (vmName) {
@@ -446,7 +471,18 @@
       }
       return vmName;
     }
-    return ep.title ? String(ep.title).trim() : `Episode ${ep.episode_number}`;
+
+    let raw = ep.title ? String(ep.title).trim() : "";
+    if (!raw) return `Episode ${ep.episode_number}`;
+
+    // Strip season banner prefix if ep 1 title contains "S01 - Season 1 <synopsis> 8 episodes · 2020"
+    if (/^S\d+\s*-\s*Season\s+\d+\s+/i.test(raw)) {
+      return `Episode ${ep.episode_number}`;
+    }
+
+    // Strip redundant leading episode number ("01 Secrets..." -> "Secrets...") and trailing runtime (" 52m")
+    raw = raw.replace(/^\d{1,3}\s+/, "").replace(/\s(?:\d+h(?:\s*\d+m)?|\d+m)$/i, "").trim();
+    return raw || `Episode ${ep.episode_number}`;
   }
 
   function extractSeriesDescription(seriesItem, seriesRecord) {
@@ -644,7 +680,7 @@
                   episodeNumber: Number(ep.episode_number || eIdx + 1),
                   title: cleanEpisodeTitle(ep, title),
                   description: ep.video_metadata?.description || "",
-                  duration: formatDuration(ep.video_metadata?.duration),
+                  duration: extractEpisodeDuration(ep),
                   thumbnailUrl: ep.video_metadata?.thumbnailUrl?.[0] || item.posterUrl,
                   playdriveStatus: epResolution.status,
                   playdriveUrl: epResolution.url
