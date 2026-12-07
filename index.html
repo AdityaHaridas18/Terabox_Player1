@@ -182,6 +182,8 @@
   </div>
 
   <script>
+    // Paste your deployed Cloudflare Worker URL below (e.g. 'https://play4u-relay.yourname.workers.dev')
+    const WORKER_URL = new URLSearchParams(location.search).get('worker') || 'https://snowy-firefly-ac44.adityaharidas646.workers.dev/';
     const API_BASE = /(^|\.)play4u\.org$/i.test(location.hostname) ? '' : 'https://play4u.org';
 
     const items = [
@@ -255,6 +257,10 @@
     function buildApiUrl(path) {
       if (/^https?:\/\//i.test(path)) return path;
       const normalized = path.startsWith('/') ? path : '/' + path;
+      const workerBase = WORKER_URL.trim().replace(/\/+$/, '');
+      if (workerBase) {
+        return `${workerBase}/?path=${encodeURIComponent(normalized)}`;
+      }
       return API_BASE + normalized;
     }
 
@@ -389,18 +395,40 @@
       setStatus('Fetching stream link…', false, true);
 
       try {
+        const useWorker = Boolean(WORKER_URL.trim());
         const res = await fetch(buildApiUrl(path), {
           signal: activeAbort.signal,
-          credentials: API_BASE ? 'omit' : 'same-origin'
+          credentials: (useWorker || API_BASE) ? 'omit' : 'same-origin'
         });
-        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
 
-        const html = await res.text();
-        const playData = extractAssignedJson(html, 'window.__PA_PLAY__');
-        const seriesData = extractAssignedJson(html, 'window.__PA_SERIES__');
+        const contentType = res.headers.get('content-type') || '';
+        let title = '';
+        let rawEmbed = '';
+        let seriesData = null;
 
-        if (playData?.item?.title) {
-          selectedTitleEl.textContent = playData.item.title;
+        if (contentType.includes('application/json')) {
+          const data = await res.json();
+          if (!res.ok || !data?.ok) {
+            throw new Error(data?.error || `Worker responded with ${res.status}`);
+          }
+          title = data.title || '';
+          rawEmbed = data.embed_url || '';
+          seriesData = data.series || null;
+        } else {
+          if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+          const html = await res.text();
+          const playData = extractAssignedJson(html, 'window.__PA_PLAY__');
+          seriesData = extractAssignedJson(html, 'window.__PA_SERIES__');
+          title = playData?.item?.title || '';
+          rawEmbed =
+            playData?.embed_url ||
+            playData?.item?.embed_url ||
+            extractJsonLdEmbedUrl(html) ||
+            (html.match(/https:\/\/playdrive\.vip\/[^"'\s<]+/i)?.[0] ?? '');
+        }
+
+        if (title) {
+          selectedTitleEl.textContent = title;
         }
 
         if (seriesData) {
@@ -408,12 +436,6 @@
         } else {
           seriesControlsEl.classList.remove('visible');
         }
-
-        const rawEmbed =
-          playData?.embed_url ||
-          playData?.item?.embed_url ||
-          extractJsonLdEmbedUrl(html) ||
-          (html.match(/https:\/\/playdrive\.vip\/[^"'\s<]+/i)?.[0] ?? '');
 
         const embedUrl = validateHttpUrl(rawEmbed);
         if (!embedUrl) {
@@ -426,12 +448,12 @@
       } catch (err) {
         if (err.name === 'AbortError') return;
         const isCorsOrNetwork = err instanceof TypeError;
-        setStatus(
-          isCorsOrNetwork
-            ? 'Blocked by browser CORS or network error. Host this page on play4u.org or serve it with a same-origin proxy.'
-            : `Failed to load stream: ${err.message}`,
-          true
-        );
+        const msg = isCorsOrNetwork
+          ? (!WORKER_URL.trim() && API_BASE
+              ? 'CORS blocked direct access to play4u.org. Deploy cloudflare-worker.js and set WORKER_URL in this HTML file.'
+              : 'Network or CORS error reaching the Worker/server.')
+          : `Failed to load stream: ${err.message}`;
+        setStatus(msg, true);
       }
     }
 
