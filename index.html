@@ -1,230 +1,544 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Movie Catalogue</title>
-<meta name="theme-color" content="#0b0d14">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:#0b0d14;color:#f4f5fa;font-family:Figtree,Arial,sans-serif}
-.topbar{position:sticky;top:0;z-index:5;padding:18px 24px;background:rgba(11,13,20,.96);backdrop-filter:blur(14px);border-bottom:1px solid #202433}
-.search-wrap{max-width:850px;margin:auto}
-.search-wrap input{width:100%;background:#171a25;border:1px solid #292d3b;border-radius:12px;padding:14px 16px;color:#fff;font:inherit;outline:none}
-.search-wrap input:focus{border-color:#8d72ff}
-.content-wrap{max-width:1500px;margin:auto;padding:24px 28px 50px}
-.section-title{font:700 23px Syne;margin:8px 0 18px}
-.top-note,.hint{color:#9da4b5;font-size:13px;line-height:1.55}
-.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px}
-.catalog-card{min-width:0;cursor:pointer;text-align:left;border:0;background:transparent;color:inherit;padding:0;font:inherit}
-.catalog-card img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:#1a1d29;display:block;transition:transform .18s,filter .18s}
-.catalog-card:hover img{transform:translateY(-4px);filter:brightness(1.08)}
-.card-title{display:block;font-weight:700;margin-top:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-sub{display:block;color:#9da4b5;font-size:13px;margin-top:4px}
-.badge-line{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.badge-line i{font-style:normal;background:#24293a;color:#cdd2e0;border-radius:5px;padding:3px 6px;font-size:10px}
-.empty{color:#aab0c0;padding:30px;text-align:center}
-.detail-panel{display:none;background:#111520;border:1px solid #292d3b;border-radius:16px;padding:18px;margin:0 0 28px}
-.detail-panel.active{display:block}
-.detail-head{display:flex;gap:18px;align-items:flex-start}
-.detail-poster{width:130px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:#202433;flex:0 0 auto}
-.detail-copy{min-width:0;flex:1}
-.detail-copy h2{font:700 22px Syne;margin:0 0 8px}
-.detail-description{color:#c0c5d2;line-height:1.55;margin:0 0 12px;font-size:14px}
-.detail-meta{font-size:12px;color:#969eaf}
-.detail-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.detail-tools button,.detail-tools a{border:0;border-radius:9px;padding:9px 12px;background:#292d3b;color:#eee;font:600 13px Figtree;text-decoration:none;cursor:pointer}
-.detail-tools a{background:#8065ed}
-.episode-section{margin-top:20px}
-.episode-section h3{font:700 16px Syne;margin:0 0 10px}
-.episode-list{display:flex;gap:8px;flex-wrap:wrap}
-.episode-list a{display:block;text-decoration:none;color:#e9eaf0;background:#222838;border:1px solid #333b50;border-radius:8px;padding:9px 11px;font-size:12px;max-width:280px}
-.episode-list a.current{border-color:#8d72ff;background:#30265b}
-.player-wrap{margin-top:18px}
-.player-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
-.player-label{color:#aeb5c5;font-size:13px;margin:8px 0}
-.loading{padding:16px;color:#b8b0ff}
-.error{padding:12px;border-radius:9px;background:#38242b;color:#ffc5cc;font-size:13px}
-@media(max-width:700px){
- .topbar{padding:12px}
- .content-wrap{padding:14px 14px 35px}
- .catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
- .detail-panel{padding:12px}
- .detail-poster{width:95px}
- .detail-copy h2{font-size:18px}
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Play4u — Catalogue</title>
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://play4u.org/assets/min/css/home.css?v=282380e688">
+  <style>
+    :root { color-scheme: dark; }
+    body { background: #0b0d14; color: #f4f5fa; font-family: Figtree, Arial, sans-serif; margin: 0; }
+    .app-shell { min-height: 100vh; }
+    .main-content { min-width: 0; }
+
+    .topbar {
+      display: flex; align-items: center; gap: 18px;
+      padding: 20px 28px; position: sticky; top: 0; z-index: 5;
+      background: rgba(11, 13, 20, .94); backdrop-filter: blur(14px);
+    }
+    .brand { font: 800 25px Syne, sans-serif; letter-spacing: -1px; color: #fff; text-decoration: none; }
+    .brand span { color: #8d72ff; }
+    .search-wrap { margin-left: auto; max-width: 440px; width: 100%; }
+    .search-wrap input {
+      width: 100%; box-sizing: border-box;
+      background: #171a25; border: 1px solid #292d3b; border-radius: 12px;
+      padding: 12px 15px; color: #fff; font: inherit; outline: none;
+    }
+    .search-wrap input:focus { border-color: #8d72ff; }
+
+    .content-wrap { padding: 18px 28px 50px; }
+
+    .player-panel {
+      display: none; background: #111520; border: 1px solid #292d3b;
+      border-radius: 16px; padding: 16px; margin: 0 0 28px;
+    }
+    .player-panel.active { display: block; }
+    .player-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 12px;
+    }
+    .player-head h2 { font: 700 20px Syne, sans-serif; margin: 0; }
+    .player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .player-actions button {
+      border: 0; border-radius: 9px; padding: 10px 13px;
+      background: #252a38; color: #eee; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    .player-actions button:hover { background: #30374a; }
+
+    .player-status {
+      display: none; align-items: center; gap: 10px;
+      background: #171c2b; border: 1px solid #2d3448; border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 12px; font-size: 13px; color: #cdd3e4;
+    }
+    .player-status.visible { display: flex; }
+    .player-status.error { background: #26161c; border-color: #6b2b3b; color: #ffb4c2; }
+    .spinner {
+      width: 15px; height: 15px; border: 2px solid rgba(255,255,255,.2);
+      border-top-color: #8d72ff; border-radius: 50%; animation: spin .7s linear infinite; flex: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .frame-box { aspect-ratio: 16/9; background: #05070b; border-radius: 12px; overflow: hidden; }
+    .frame-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    .series-controls { margin-top: 14px; display: none; }
+    .series-controls.visible { display: block; }
+    .season-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .season-tab {
+      border: 1px solid #2d3347; background: #171b28; color: #c7cde0;
+      border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .season-tab.active { background: #8065ed; border-color: #8065ed; color: #fff; }
+    .episode-list {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 8px; max-height: 220px; overflow-y: auto;
+    }
+    .ep-btn {
+      text-align: left; border: 1px solid #262b3b; background: #151925; color: #dce0ee;
+      border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 13px; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .ep-btn:hover { border-color: #8d72ff; }
+    .ep-btn.active { background: #231e3d; border-color: #8d72ff; color: #fff; }
+    .ep-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ep-rt { font-size: 11px; color: #8f96aa; flex: none; }
+
+    .section-title { font: 700 23px Syne, sans-serif; margin: 8px 0 18px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 20px; }
+    .catalog-card {
+      min-width: 0; cursor: pointer; text-align: left; border: 0;
+      background: transparent; color: inherit; padding: 0; font: inherit;
+    }
+    .catalog-card img {
+      width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px;
+      background: #1a1d29; display: block; transition: transform .18s, filter .18s;
+    }
+    .catalog-card:hover img { transform: translateY(-4px); filter: brightness(1.08); }
+    .card-title {
+      display: block; font-weight: 700; margin-top: 9px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .card-sub { display: block; color: #9da4b5; font-size: 13px; margin-top: 4px; }
+    .badge-line { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .badge-line i {
+      font-style: normal; background: #24293a; color: #cdd2e0;
+      border-radius: 5px; padding: 3px 6px; font-size: 10px;
+    }
+    .empty { color: #aab0c0; padding: 30px; text-align: center; }
+
+    .sidebar .side-link-label, .sidebar .side-item-name { font-family: Figtree, sans-serif; }
+    .side-extra { padding: 0 14px 24px; }
+    .side-extra h4 {
+      font: 700 11px Syne, sans-serif; color: #8f96a9;
+      text-transform: uppercase; letter-spacing: 1px; margin: 20px 0 8px;
+    }
+    .side-extra button {
+      display: flex; justify-content: space-between; width: 100%;
+      background: transparent; border: 0; color: #cbd0dc; padding: 7px 2px; cursor: pointer; text-align: left;
+    }
+    .side-extra button:hover, .side-extra button.active { color: #fff; }
+
+    @media (max-width: 700px) {
+      .topbar { padding: 14px; }
+      .content-wrap { padding: 12px 14px 35px; }
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+      .player-panel { padding: 10px; }
+      .player-head { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="search-wrap">
-    <input id="search" type="search" placeholder="Search movies and series…" aria-label="Search titles">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Browse">
+      <button type="button" class="side-toggle" id="sideExpand" aria-label="Menu" aria-expanded="false" title="Expand menu">
+        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+      </button>
+      <nav class="side-nav">
+        <a class="side-link is-active" href="#" data-kind="all"><span class="side-link-label">Home</span></a>
+        <a class="side-link" href="#" data-kind="movie"><span class="side-link-label">Movies</span></a>
+        <a class="side-link" href="#" data-kind="series"><span class="side-link-label">Series</span></a>
+      </nav>
+      <div class="side-extra" id="sideFilters"></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <a class="brand" href="#">PLAY<span>4U</span></a>
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Search titles…" aria-label="Search titles">
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="player-panel" id="playerPanel">
+          <div class="player-head">
+            <h2 id="selectedTitle">Loading…</h2>
+            <div class="player-actions">
+              <button type="button" id="closePlayer">Close</button>
+            </div>
+          </div>
+
+          <div class="player-status" id="playerStatus" role="status"></div>
+
+          <div class="frame-box">
+            <iframe id="contentFrame" title="Video player" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+
+          <div class="series-controls" id="seriesControls">
+            <div class="season-tabs" id="seasonTabs"></div>
+            <div class="episode-list" id="episodeList"></div>
+          </div>
+        </section>
+
+        <h1 class="section-title">Now playing</h1>
+        <div class="catalog-grid" id="catalog"></div>
+        <div class="empty" id="empty" hidden>No titles match your search or filter.</div>
+      </div>
+    </main>
   </div>
-</header>
-<main class="content-wrap">
-  <section class="detail-panel" id="detailPanel" aria-live="polite">
-    <div id="detailContent"></div>
-    <div class="player-wrap" id="playerWrap" hidden><div class="player-label" id="playerLabel">Player</div><iframe class="player-frame" id="playerFrame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe></div>
-  </section>
-  <h1 class="section-title">Movies &amp; Series</h1>
-  <p class="top-note" id="searchStatus">Browse the catalogue or search titles</p>
-  <div class="catalog-grid" id="catalog"></div>
-  <div class="empty" id="empty" hidden>No titles match your search.</div>
-</main>
 
-<script>
-const items=[{"title": "Panchayat", "year": "2026", "langs": "hi", "genres": "comedy,drama", "quality": "1080p", "href": "/series/tt12004706", "poster": "https://image.tmdb.org/t/p/w342/8ivTX5q2otqXvH815BcOhxVkTPW.jpg", "sub": "2026 · S01-S05"}, {"title": "Dark", "year": "2017", "langs": "en,hi,de", "genres": "crime,drama,mystery,sci-fi-fantasy", "quality": "1080p", "href": "/series/tt5753856", "poster": "https://image.tmdb.org/t/p/w342/mTNtzdhe4KNuySkTwTY1rHoniEz.jpg", "sub": "2017 · S01 EP07"}, {"title": "Scene", "year": "2026", "langs": "hi,ta,te,ml,kn", "genres": "action,comedy,crime,romance", "quality": "4K", "href": "/watch/tt38192494", "poster": "https://image.tmdb.org/t/p/w342/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg", "sub": "2026 · 2h 29m"}, {"title": "O Saathi Re", "year": "2026", "langs": "hi,ta,te", "genres": "drama", "quality": "1080p", "href": "/series/tt35933285", "poster": "https://image.tmdb.org/t/p/w342/eX2DKTgy9BFD0YWqUShhJsDf14P.jpg", "sub": "2026 · S01"}, {"title": "Trinity", "year": "2026", "langs": "en,hi,ta,te", "genres": "crime,drama,war-politics", "quality": "1080p", "href": "/series/tt37433759", "poster": "https://image.tmdb.org/t/p/w342/d5n8wccPZ9UVr4Qx8SpYvXCER4R.jpg", "sub": "2026 · S01"}, {"title": "Jo Bachay Hain Sang Samait Lo", "year": "2026", "langs": "en,hi", "genres": "drama", "quality": "1080p", "href": "/series/tt28756872", "poster": "https://image.tmdb.org/t/p/w342/yXkFw3wMBGV9rQeAVSJ2KMxOtQN.jpg", "sub": "2026 · S01"}, {"title": "Dalimb", "year": "2026", "langs": "hi", "genres": "drama", "quality": "1080p", "href": "/watch/tt40415766", "poster": "https://image.tmdb.org/t/p/w342/8C2UXllAuBTcantXuKG7pObrvtn.jpg", "sub": "2026"}, {"title": "Bigg Boss", "year": "2026", "langs": "hi", "genres": "family,reality", "quality": "1080p", "href": "/series/tt1281973", "poster": "https://image.tmdb.org/t/p/w342/AspHixRhWg5q8sOER7BoZ3U6xsn.jpg", "sub": "2026 · S20 EP92"}, {"title": "Friends Sex and Games", "year": "2026", "langs": "en,hi,de", "genres": "drama", "quality": "1080p", "href": "/series/tt37180305", "poster": "https://image.tmdb.org/t/p/w342/zijeb3WqqTIYJm3mmp1sb0uNGUj.jpg", "sub": "2026 · S01"}, {"title": "Deva", "year": "2025", "langs": "hi", "genres": "action,crime,mystery,thriller", "quality": "1080p", "href": "/watch/tt27852049", "poster": "https://image.tmdb.org/t/p/w342/8KGVSYfwLQMdAUgtuiXMl7ohg1a.jpg", "sub": "2025 · 2h 35m"}, {"title": "Guardians of the Galaxy Vol. 2", "year": "2017", "langs": "en,hi,ta,te", "genres": "action,adventure,science-fiction", "quality": "1080p", "href": "/watch/tt3896198", "poster": "https://image.tmdb.org/t/p/w342/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg", "sub": "2017 · 2h 17m"}, {"title": "Ant-Man", "year": "2015", "langs": "en,hi,ta,te,ml", "genres": "action,adventure,science-fiction", "quality": "1080p", "href": "/watch/tt0478970", "poster": "https://image.tmdb.org/t/p/w342/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg", "sub": "2015 · 1h 57m"}, {"title": "Guardians of the Galaxy", "year": "2014", "langs": "en,hi,ta,te", "genres": "action,adventure,science-fiction", "quality": "1080p", "href": "/watch/tt2015381", "poster": "https://image.tmdb.org/t/p/w342/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg", "sub": "2014 · 2h 01m"}, {"title": "The Avengers", "year": "2012", "langs": "en,hi,ta,te", "genres": "action,adventure,science-fiction", "quality": "1080p", "href": "/watch/tt0848228", "poster": "https://image.tmdb.org/t/p/w342/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg", "sub": "2012 · 2h 23m"}, {"title": "The Incredible Hulk", "year": "2008", "langs": "en,hi,ta,te", "genres": "action,adventure,science-fiction", "quality": "1080p", "href": "/watch/tt0800080", "poster": "https://image.tmdb.org/t/p/w342/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg", "sub": "2008 · 1h 54m"}, {"title": "The Recruit", "year": "2025", "langs": "en,hi", "genres": "action-adventure,crime,drama", "quality": "1080p", "href": "/series/tt16030542", "poster": "https://image.tmdb.org/t/p/w342/mLbFg0u2DPYuB5CILzwWk3kdI8b.jpg", "sub": "2025 · S01-S02"}, {"title": "Burning Body", "year": "2023", "langs": "en,hi,es", "genres": "drama,mystery", "quality": "1080p", "href": "/series/tt22073352", "poster": "https://image.tmdb.org/t/p/w342/zkhSH1uzB0shrjfrU7SWLNGrQBV.jpg", "sub": "2023 · S01"}, {"title": "Marco", "year": "2024", "langs": "hi,ta,te,ml,kn", "genres": "action,crime,thriller", "quality": "4K", "href": "/watch/tt29383379", "poster": "https://image.tmdb.org/t/p/w342/il3ao5gcF6fZNqo1o9o7lusmEyU.jpg", "sub": "2024 · 2h 25m"}, {"title": "Vikram", "year": "2022", "langs": "hi,ta,te,ml,kn", "genres": "action,crime,thriller", "quality": "1080p", "href": "/watch/tt9179430", "poster": "https://image.tmdb.org/t/p/w342/774UV1aCURb4s4JfEFg3IEMu5Zj.jpg", "sub": "2022 · 2h 54m"}, {"title": "Game Changer", "year": "2025", "langs": "hi,ta,te,ml,kn", "genres": "action,drama", "quality": "1080p", "href": "/watch/tt14209618", "poster": "https://image.tmdb.org/t/p/w342/qtOGsZoLW7QceqKmsOy5nSM6Aik.jpg", "sub": "2025 · 2h 44m"}, {"title": "Chhichhore", "year": "2019", "langs": "hi", "genres": "comedy,drama,romance", "quality": "1080p", "href": "/watch/tt9052870", "poster": "https://image.tmdb.org/t/p/w342/56snL7jpuKS80WBSXJCg59XdvM3.jpg", "sub": "2019 · 2h 26m"}, {"title": "Sacred Jewel", "year": "2026", "langs": "en,hi,ta,te,ko", "genres": "action-adventure,drama", "quality": "1080p", "href": "/series/tt41939482", "poster": "https://image.tmdb.org/t/p/w342/fOQiU9RNvQDhvkGGhAS1PsphZmL.jpg", "sub": "2026 · S01 EP02"}, {"title": "Sabdham", "year": "2025", "langs": "hi,ta,te,ml", "genres": "horror,thriller", "quality": "1080p", "href": "/watch/tt24330430", "poster": "https://image.tmdb.org/t/p/w342/qx34MnUVrbZVMgWITPvzC4YxLa8.jpg", "sub": "2025 · 2h 26m"}, {"title": "Vivant", "year": "2023", "langs": "en,hi,ja", "genres": "crime,drama", "quality": "1080p", "href": "/series/tt28314144", "poster": "https://image.tmdb.org/t/p/w342/aut8zs5YypvT5chQUuFhActLkHF.jpg", "sub": "2023 · S01"}, {"title": "The Devil's Hour", "year": "2026", "langs": "en,hi", "genres": "crime,drama,mystery", "quality": "1080p", "href": "/series/tt14379784", "poster": "https://image.tmdb.org/t/p/w342/na9wvf1AM1RUI6UuMYb6QmhKeg2.jpg", "sub": "2026 · S01-S03"}, {"title": "The Mitchells vs. the Machines", "year": "2021", "langs": "en,hi", "genres": "adventure,animation,comedy", "quality": "1080p", "href": "/watch/tt7979580", "poster": "https://image.tmdb.org/t/p/w342/mI2Di7HmskQQ34kz0iau6J1vr70.jpg", "sub": "2021 · 1h 50m"}, {"title": "Bandidos", "year": "2025", "langs": "en,hi,es", "genres": "action-adventure", "quality": "1080p", "href": "/series/tt11262142", "poster": "https://image.tmdb.org/t/p/w342/2yXMGkZ8l8oXbmBp4YmDNYz7D5w.jpg", "sub": "2025 · S01-S02"}, {"title": "Pravinkoodu Shappu", "year": "2025", "langs": "hi,ta,te,ml,kn", "genres": "crime,mystery,thriller", "quality": "1080p", "href": "/watch/tt32539176", "poster": "https://image.tmdb.org/t/p/w342/19RY8hiPUklE2UrjQrUiSgyVO5f.jpg", "sub": "2025 · 2h 26m"}, {"title": "Bromance", "year": "2025", "langs": "hi,ta,te,ml", "genres": "action,comedy", "quality": "1080p", "href": "/watch/tt32135710", "poster": "https://image.tmdb.org/t/p/w342/2xzgtY0d7xbqeTWdF3tDgd5WeVM.jpg", "sub": "2025 · 2h 19m"}, {"title": "Chhaava", "year": "2025", "langs": "hi", "genres": "action,drama,history", "quality": "1080p", "href": "/watch/tt27922706", "poster": "https://image.tmdb.org/t/p/w342/ubRsrzb6NRW8YhVTJ6jG1kpNvCi.jpg", "sub": "2025 · 2h 41m"}];
-const catalog=document.getElementById('catalog');
-const search=document.getElementById('search');
-const empty=document.getElementById('empty');
-const detailPanel=document.getElementById('detailPanel');
-const detailContent=document.getElementById('detailContent');
-const API_BASE='YOUR_WORKER_URL'; // Replace with your deployed Cloudflare Worker URL, without trailing slash
-const playerWrap=document.getElementById('playerWrap');
-const playerFrame=document.getElementById('playerFrame');
-const playerLabel=document.getElementById('playerLabel');
-let searchTimer=null,searchRequest=0,detailRequest=0;
+  <script>
+    const API_BASE = /(^|\.)play4u\.org$/i.test(location.hostname) ? '' : 'https://play4u.org';
 
-function textValue(value) {
-  if (Array.isArray(value)) return value.join(', ');
-  return value == null ? '' : String(value);
-}
-function findResultArray(payload) {
-  if(Array.isArray(payload)) return payload;
-  if(!payload || typeof payload!=='object') return null;
-  for(const key of ['results','items','movies','data','list','records']) {
-    const value=payload[key];
-    if(Array.isArray(value)) return value;
-    if(value && typeof value==='object') {
-      for(const nested of ['results','items','movies','list','records']) if(Array.isArray(value[nested])) return value[nested];
+    const items = [
+      { title: "Panchayat", year: "2026", langs: "hi", genres: "comedy,drama", quality: "1080p", href: "/series/tt12004706", poster: "https://image.tmdb.org/t/p/w342/8ivTX5q2otqXvH815BcOhxVkTPW.jpg", sub: "2026 · S01-S05" },
+      { title: "Dark", year: "2017", langs: "en,hi,de", genres: "crime,drama,mystery,sci-fi-fantasy", quality: "1080p", href: "/series/tt5753856", poster: "https://image.tmdb.org/t/p/w342/mTNtzdhe4KNuySkTwTY1rHoniEz.jpg", sub: "2017 · S01 EP07" },
+      { title: "Scene", year: "2026", langs: "hi,ta,te,ml,kn", genres: "action,comedy,crime,romance", quality: "4K", href: "/watch/tt38192494", poster: "https://image.tmdb.org/t/p/w342/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg", sub: "2026 · 2h 29m" },
+      { title: "O Saathi Re", year: "2026", langs: "hi,ta,te", genres: "drama", quality: "1080p", href: "/series/tt35933285", poster: "https://image.tmdb.org/t/p/w342/eX2DKTgy9BFD0YWqUShhJsDf14P.jpg", sub: "2026 · S01" },
+      { title: "Trinity", year: "2026", langs: "en,hi,ta,te", genres: "crime,drama,war-politics", quality: "1080p", href: "/series/tt37433759", poster: "https://image.tmdb.org/t/p/w342/d5n8wccPZ9UVr4Qx8SpYvXCER4R.jpg", sub: "2026 · S01" },
+      { title: "Jo Bachay Hain Sang Samait Lo", year: "2026", langs: "en,hi", genres: "drama", quality: "1080p", href: "/series/tt28756872", poster: "https://image.tmdb.org/t/p/w342/yXkFw3wMBGV9rQeAVSJ2KMxOtQN.jpg", sub: "2026 · S01" },
+      { title: "Dalimb", year: "2026", langs: "hi", genres: "drama", quality: "1080p", href: "/watch/tt40415766", poster: "https://image.tmdb.org/t/p/w342/8C2UXllAuBTcantXuKG7pObrvtn.jpg", sub: "2026" },
+      { title: "Bigg Boss", year: "2026", langs: "hi", genres: "family,reality", quality: "1080p", href: "/series/tt1281973", poster: "https://image.tmdb.org/t/p/w342/AspHixRhWg5q8sOER7BoZ3U6xsn.jpg", sub: "2026 · S20 EP92" },
+      { title: "Friends Sex and Games", year: "2026", langs: "en,hi,de", genres: "drama", quality: "1080p", href: "/series/tt37180305", poster: "https://image.tmdb.org/t/p/w342/zijeb3WqqTIYJm3mmp1sb0uNGUj.jpg", sub: "2026 · S01" },
+      { title: "Deva", year: "2025", langs: "hi", genres: "action,crime,mystery,thriller", quality: "1080p", href: "/watch/tt27852049", poster: "https://image.tmdb.org/t/p/w342/8KGVSYfwLQMdAUgtuiXMl7ohg1a.jpg", sub: "2025 · 2h 35m" },
+      { title: "Guardians of the Galaxy Vol. 2", year: "2017", langs: "en,hi,ta,te", genres: "action,adventure,science-fiction", quality: "1080p", href: "/watch/tt3896198", poster: "https://image.tmdb.org/t/p/w342/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg", sub: "2017 · 2h 17m" },
+      { title: "Ant-Man", year: "2015", langs: "en,hi,ta,te,ml", genres: "action,adventure,science-fiction", quality: "1080p", href: "/watch/tt0478970", poster: "https://image.tmdb.org/t/p/w342/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg", sub: "2015 · 1h 57m" },
+      { title: "Guardians of the Galaxy", year: "2014", langs: "en,hi,ta,te", genres: "action,adventure,science-fiction", quality: "1080p", href: "/watch/tt2015381", poster: "https://image.tmdb.org/t/p/w342/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg", sub: "2014 · 2h 01m" },
+      { title: "The Avengers", year: "2012", langs: "en,hi,ta,te", genres: "action,adventure,science-fiction", quality: "1080p", href: "/watch/tt0848228", poster: "https://image.tmdb.org/t/p/w342/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg", sub: "2012 · 2h 23m" },
+      { title: "The Incredible Hulk", year: "2008", langs: "en,hi,ta,te", genres: "action,adventure,science-fiction", quality: "1080p", href: "/watch/tt0800080", poster: "https://image.tmdb.org/t/p/w342/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg", sub: "2008 · 1h 54m" },
+      { title: "The Recruit", year: "2025", langs: "en,hi", genres: "action-adventure,crime,drama", quality: "1080p", href: "/series/tt16030542", poster: "https://image.tmdb.org/t/p/w342/mLbFg0u2DPYuB5CILzwWk3kdI8b.jpg", sub: "2025 · S01-S02" },
+      { title: "Burning Body", year: "2023", langs: "en,hi,es", genres: "drama,mystery", quality: "1080p", href: "/series/tt22073352", poster: "https://image.tmdb.org/t/p/w342/zkhSH1uzB0shrjfrU7SWLNGrQBV.jpg", sub: "2023 · S01" },
+      { title: "Marco", year: "2024", langs: "hi,ta,te,ml,kn", genres: "action,crime,thriller", quality: "4K", href: "/watch/tt29383379", poster: "https://image.tmdb.org/t/p/w342/il3ao5gcF6fZNqo1o9o7lusmEyU.jpg", sub: "2024 · 2h 25m" },
+      { title: "Vikram", year: "2022", langs: "hi,ta,te,ml,kn", genres: "action,crime,thriller", quality: "1080p", href: "/watch/tt9179430", poster: "https://image.tmdb.org/t/p/w342/774UV1aCURb4s4JfEFg3IEMu5Zj.jpg", sub: "2022 · 2h 54m" },
+      { title: "Game Changer", year: "2025", langs: "hi,ta,te,ml,kn", genres: "action,drama", quality: "1080p", href: "/watch/tt14209618", poster: "https://image.tmdb.org/t/p/w342/qtOGsZoLW7QceqKmsOy5nSM6Aik.jpg", sub: "2025 · 2h 44m" },
+      { title: "Chhichhore", year: "2019", langs: "hi", genres: "comedy,drama,romance", quality: "1080p", href: "/watch/tt9052870", poster: "https://image.tmdb.org/t/p/w342/56snL7jpuKS80WBSXJCg59XdvM3.jpg", sub: "2019 · 2h 26m" },
+      { title: "Sacred Jewel", year: "2026", langs: "en,hi,ta,te,ko", genres: "action-adventure,drama", quality: "1080p", href: "/series/tt41939482", poster: "https://image.tmdb.org/t/p/w342/fOQiU9RNvQDhvkGGhAS1PsphZmL.jpg", sub: "2026 · S01 EP02" },
+      { title: "Sabdham", year: "2025", langs: "hi,ta,te,ml", genres: "horror,thriller", quality: "1080p", href: "/watch/tt24330430", poster: "https://image.tmdb.org/t/p/w342/qx34MnUVrbZVMgWITPvzC4YxLa8.jpg", sub: "2025 · 2h 26m" },
+      { title: "Vivant", year: "2023", langs: "en,hi,ja", genres: "crime,drama", quality: "1080p", href: "/series/tt28314144", poster: "https://image.tmdb.org/t/p/w342/aut8zs5YypvT5chQUuFhActLkHF.jpg", sub: "2023 · S01" },
+      { title: "The Devil's Hour", year: "2026", langs: "en,hi", genres: "crime,drama,mystery", quality: "1080p", href: "/series/tt14379784", poster: "https://image.tmdb.org/t/p/w342/na9wvf1AM1RUI6UuMYb6QmhKeg2.jpg", sub: "2026 · S01-S03" },
+      { title: "The Mitchells vs. the Machines", year: "2021", langs: "en,hi", genres: "adventure,animation,comedy", quality: "1080p", href: "/watch/tt7979580", poster: "https://image.tmdb.org/t/p/w342/mI2Di7HmskQQ34kz0iau6J1vr70.jpg", sub: "2021 · 1h 50m" },
+      { title: "Bandidos", year: "2025", langs: "en,hi,es", genres: "action-adventure", quality: "1080p", href: "/series/tt11262142", poster: "https://image.tmdb.org/t/p/w342/2yXMGkZ8l8oXbmBp4YmDNYz7D5w.jpg", sub: "2025 · S01-S02" },
+      { title: "Pravinkoodu Shappu", year: "2025", langs: "hi,ta,te,ml,kn", genres: "crime,mystery,thriller", quality: "1080p", href: "/watch/tt32539176", poster: "https://image.tmdb.org/t/p/w342/19RY8hiPUklE2UrjQrUiSgyVO5f.jpg", sub: "2025 · 2h 26m" },
+      { title: "Bromance", year: "2025", langs: "hi,ta,te,ml", genres: "action,comedy", quality: "1080p", href: "/watch/tt32135710", poster: "https://image.tmdb.org/t/p/w342/2xzgtY0d7xbqeTWdF3tDgd5WeVM.jpg", sub: "2025 · 2h 19m" },
+      { title: "Chhaava", year: "2025", langs: "hi", genres: "action,drama,history", quality: "1080p", href: "/watch/tt27922706", poster: "https://image.tmdb.org/t/p/w342/ubRsrzb6NRW8YhVTJ6jG1kpNvCi.jpg", sub: "2025 · 2h 41m" }
+    ];
+
+    const LANG_NAMES = {
+      en: 'English', hi: 'Hindi', ta: 'Tamil', te: 'Telugu',
+      ml: 'Malayalam', kn: 'Kannada', mr: 'Marathi', de: 'German',
+      ja: 'Japanese', ko: 'Korean', es: 'Spanish'
+    };
+
+    const catalogEl = document.getElementById('catalog');
+    const searchEl = document.getElementById('search');
+    const emptyEl = document.getElementById('empty');
+    const playerPanel = document.getElementById('playerPanel');
+    const selectedTitleEl = document.getElementById('selectedTitle');
+    const playerStatusEl = document.getElementById('playerStatus');
+    const contentFrame = document.getElementById('contentFrame');
+    const seriesControlsEl = document.getElementById('seriesControls');
+    const seasonTabsEl = document.getElementById('seasonTabs');
+    const episodeListEl = document.getElementById('episodeList');
+
+    let kind = 'all';
+    let language = '';
+    let activeAbort = null;
+
+    function setStatus(message, isError = false, loading = false) {
+      playerStatusEl.innerHTML = '';
+      playerStatusEl.className = 'player-status' + (message ? ' visible' : '') + (isError ? ' error' : '');
+      if (!message) return;
+      if (loading) {
+        const spin = document.createElement('span');
+        spin.className = 'spinner';
+        playerStatusEl.appendChild(spin);
+      }
+      const txt = document.createElement('span');
+      txt.textContent = message;
+      playerStatusEl.appendChild(txt);
     }
-  }
-  return null;
-}
-function normalizeApiItem(raw) {
-  const title=raw.title||raw.name||raw.movie_title||raw.series_title||raw.original_title;
-  if(!title) return null;
-  const poster=raw.poster||raw.poster_url||raw.image||raw.image_url||raw.thumbnail||raw.thumb||raw.backdrop;
-  let href=raw.episode_url||raw.detail_url||raw.watch_url||raw.href||raw.url||raw.link||raw.slug||'';
-  if(href && !/^https?:\/\//i.test(href)) href=new URL(href,'https://play4u.org').href;
-  const year=raw.year||raw.release_year||raw.release_date||'';
-  const quality=raw.quality||raw.resolution||raw.video_quality||'HD';
-  const langs=textValue(raw.languages||raw.langs||raw.language||raw.lang).toLowerCase();
-  const genres=textValue(raw.genres||raw.genre).toLowerCase();
-  return {
-    title:String(title),year:String(year).slice(0,4),langs,genres,quality:String(quality),
-    href,poster:poster?new URL(poster,'https://play4u.org').href:'',
-    sub:[year,langs].filter(Boolean).join(' · '),
-    raw
-  };
-}
-function render() {
-  const q=search.value.trim().toLowerCase();
-  const filtered=items.filter(x=>!q||(x.title+' '+x.year+' '+x.langs+' '+x.genres).toLowerCase().includes(q));
-  catalog.replaceChildren();
-  for(const x of filtered) {
-    const b=document.createElement('button');
-    b.className='catalog-card'; b.type='button';
-    const img=document.createElement('img'); img.loading='lazy'; img.src=x.poster||''; img.alt='';
-    const title=document.createElement('span'); title.className='card-title'; title.textContent=x.title;
-    const sub=document.createElement('span'); sub.className='card-sub'; sub.textContent=x.sub||x.year||'';
-    const badges=document.createElement('span'); badges.className='badge-line';
-    for(const val of [x.quality||'HD',(x.langs||'').toUpperCase().replaceAll(',', ' · ')]) {
-      if(!val) continue; const i=document.createElement('i'); i.textContent=val; badges.append(i);
+
+    function buildApiUrl(path) {
+      if (/^https?:\/\//i.test(path)) return path;
+      const normalized = path.startsWith('/') ? path : '/' + path;
+      return API_BASE + normalized;
     }
-    b.append(img,title,sub,badges);
-    b.addEventListener('click',()=>loadDetails(x));
-    catalog.append(b);
-  }
-  empty.hidden=filtered.length!==0;
-}
-function absolutePlay4uUrl(path) {
-  const u=new URL(path,'https://play4u.org');
-  if(u.origin!=='https://play4u.org') throw new Error('Unexpected detail-page host.');
-  return u.href;
-}
-function getDetailPath(item) {
-  const raw=item.raw||{};
-  let candidate=raw.episode_url||raw.detail_url||raw.watch_url||raw.href||raw.url||raw.link||raw.slug||item.href;
-  if(!candidate) throw new Error('This result has no detail-page path.');
-  if(/^https?:\/\//i.test(candidate)) {
-    const u=new URL(candidate);
-    if(u.hostname!=='play4u.org') throw new Error('Unexpected detail-page host.');
-    candidate=u.pathname+u.search;
-  }
-  if(!candidate.startsWith('/') || candidate.startsWith('//')) throw new Error('Invalid detail-page path.');
-  return candidate;
-}
-function make(tag,cls,txt) {
-  const el=document.createElement(tag);
-  if(cls) el.className=cls;
-  if(txt!==undefined) el.textContent=txt;
-  return el;
-}
-async function loadDetails(item) {
-  const id=++detailRequest;
-  detailPanel.classList.add('active');
-  playerWrap.hidden=true;
-  playerFrame.src='about:blank';
-  detailContent.replaceChildren(make('div','loading','Loading title and resolving player…'));
-  detailPanel.scrollIntoView({behavior:'smooth',block:'start'});
-  try {
-    if(!API_BASE || API_BASE.includes('YOUR_WORKER_URL')) throw new Error('Setup required: deploy play4u_worker.js and set API_BASE in this HTML.');
-    const path=getDetailPath(item);
-    const endpoint=new URL(API_BASE+'/detail');
-    endpoint.searchParams.set('path',path);
-    const response=await fetch(endpoint,{method:'GET',cache:'no-store'});
-    const result=await response.json();
-    if(id!==detailRequest) return;
-    if(!response.ok || !result.playdriveUrl) throw new Error(result.error||result.message||'No player URL was returned.');
-    detailContent.replaceChildren();
-    const heading=make('h2','',item.title);
-    const meta=make('div','detail-meta',path);
-    const note=make('p','detail-description','Player resolved from the selected title response.');
-    detailContent.append(heading,meta,note);
-    playerLabel.textContent='Now playing: '+item.title;
-    playerFrame.src=result.playdriveUrl;
-    playerWrap.hidden=false;
-  } catch(error) {
-    if(id!==detailRequest) return;
-    detailContent.replaceChildren(make('div','error','Could not resolve player: '+error.message));
-  }
-}
-async function searchRemote(query) {
-  const requestId=++searchRequest;
-  const status=document.getElementById('searchStatus');
-  if(!query) {status.textContent='Browse the catalogue or search titles';render();return;}
-  status.textContent='Searching…';
-  const params=new URLSearchParams({q:query,per_page:'30',page:'1'});
-  try {
-    if(!API_BASE || API_BASE.includes('YOUR_WORKER_URL')) throw new Error('Setup required: deploy play4u_worker.js and set API_BASE in this HTML.');
-    const response=await fetch(API_BASE+'/search?'+params.toString(),{method:'GET',headers:{'Accept':'application/json'},cache:'no-store'});
-    if(!response.ok) throw new Error('Search request returned HTTP '+response.status);
-    const payload=await response.json();
-    if(requestId!==searchRequest) return;
-    const rows=findResultArray(payload);
-    if(!rows) throw new Error('Search API response format was not recognized.');
-    const found=rows.map(normalizeApiItem).filter(Boolean);
-    items.splice(0,items.length,...found);
-    render();
-    status.textContent=found.length+' result'+(found.length===1?'':'s')+' for “'+query+'”';
-  } catch(error) {
-    if(requestId!==searchRequest) return;
-    status.textContent='Search could not load: '+error.message;
-    render();
-  }
-}
-search.addEventListener('input',()=>{
-  clearTimeout(searchTimer);
-  const q=search.value.trim();
-  if(!q) {searchRequest++;document.getElementById('searchStatus').textContent='Browse the catalogue or search titles';render();return;}
-  searchTimer=setTimeout(()=>searchRemote(q),350);
-});
-render();
-</script>
+
+    function extractAssignedJson(html, varName) {
+      const escaped = varName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const match = new RegExp(escaped + '\\s*=\\s*\\{').exec(html);
+      if (!match) return null;
+
+      let i = match.index + match[0].length - 1;
+      let depth = 0;
+      let inString = false;
+      let escapeNext = false;
+
+      for (; i < html.length; i++) {
+        const ch = html[i];
+        if (inString) {
+          if (escapeNext) escapeNext = false;
+          else if (ch === '\\') escapeNext = true;
+          else if (ch === '"') inString = false;
+          continue;
+        }
+        if (ch === '"') {
+          inString = true;
+        } else if (ch === '{') {
+          depth++;
+        } else if (ch === '}') {
+          depth--;
+          if (depth === 0) {
+            const raw = html.slice(match.index + match[0].length - 1, i + 1);
+            try { return JSON.parse(raw); } catch { return null; }
+          }
+        }
+      }
+      return null;
+    }
+
+    function extractJsonLdEmbedUrl(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      for (const script of doc.querySelectorAll('script[type="application/ld+json"]')) {
+        try {
+          const data = JSON.parse(script.textContent || '');
+          const nodes = Array.isArray(data?.['@graph']) ? data['@graph'] : [data];
+          for (const node of nodes) {
+            if (node && typeof node.embedUrl === 'string' && node.embedUrl) {
+              return node.embedUrl;
+            }
+          }
+        } catch {}
+      }
+      return '';
+    }
+
+    function validateHttpUrl(raw) {
+      try {
+        const u = new URL(raw);
+        return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function buildEpisodePath(seriesData, seasonNum, epNum) {
+      const pad = n => String(n).padStart(2, '0');
+      const key = seriesData.key || seriesData.slug || seriesData.imdb_id;
+      if (seriesData.path_style === 'tt') {
+        return `/${key}?s=${seasonNum}&ep=${epNum}`;
+      }
+      const root = seriesData.root || '/series';
+      return `${root}/${key}/s-${pad(seasonNum)}/ep-${pad(epNum)}`;
+    }
+
+    function renderSeriesControls(seriesData) {
+      const seasons = seriesData?.seasons ? Object.values(seriesData.seasons) : [];
+      if (!seasons.length) {
+        seriesControlsEl.classList.remove('visible');
+        return;
+      }
+
+      seasons.sort((a, b) => Number(a.number) - Number(b.number));
+      let viewingSeason = Number(seriesData.season) || Number(seasons[0].number);
+      const playingSeason = Number(seriesData.season);
+      const playingEpisode = Number(seriesData.episode);
+
+      function drawEpisodes() {
+        seasonTabsEl.innerHTML = '';
+        for (const s of seasons) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'season-tab' + (Number(s.number) === viewingSeason ? ' active' : '');
+          btn.textContent = `S${String(s.number).padStart(2, '0')}`;
+          btn.onclick = () => {
+            viewingSeason = Number(s.number);
+            drawEpisodes();
+          };
+          seasonTabsEl.appendChild(btn);
+        }
+
+        episodeListEl.innerHTML = '';
+        const activeSeasonObj = seasons.find(s => Number(s.number) === viewingSeason) || seasons[0];
+        const episodes = activeSeasonObj?.episodes ? Object.values(activeSeasonObj.episodes) : [];
+        episodes.sort((a, b) => Number(a.number) - Number(b.number));
+
+        for (const ep of episodes) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isCurrent = Number(activeSeasonObj.number) === playingSeason && Number(ep.number) === playingEpisode;
+          btn.className = 'ep-btn' + (isCurrent ? ' active' : '');
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'ep-name';
+          nameSpan.textContent = `${String(ep.number).padStart(2, '0')} · ${ep.title || 'Episode ' + ep.number}`;
+
+          const rtSpan = document.createElement('span');
+          rtSpan.className = 'ep-rt';
+          rtSpan.textContent = ep.runtime ? `${ep.runtime}m` : '';
+
+          btn.append(nameSpan, rtSpan);
+          btn.onclick = () => loadTitlePage(buildEpisodePath(seriesData, activeSeasonObj.number, ep.number));
+          episodeListEl.appendChild(btn);
+        }
+      }
+
+      drawEpisodes();
+      seriesControlsEl.classList.add('visible');
+    }
+
+    async function loadTitlePage(path) {
+      if (activeAbort) activeAbort.abort();
+      activeAbort = new AbortController();
+
+      contentFrame.src = 'about:blank';
+      setStatus('Fetching stream link…', false, true);
+
+      try {
+        const res = await fetch(buildApiUrl(path), {
+          signal: activeAbort.signal,
+          credentials: API_BASE ? 'omit' : 'same-origin'
+        });
+        if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+
+        const html = await res.text();
+        const playData = extractAssignedJson(html, 'window.__PA_PLAY__');
+        const seriesData = extractAssignedJson(html, 'window.__PA_SERIES__');
+
+        if (playData?.item?.title) {
+          selectedTitleEl.textContent = playData.item.title;
+        }
+
+        if (seriesData) {
+          renderSeriesControls(seriesData);
+        } else {
+          seriesControlsEl.classList.remove('visible');
+        }
+
+        const rawEmbed =
+          playData?.embed_url ||
+          playData?.item?.embed_url ||
+          extractJsonLdEmbedUrl(html) ||
+          (html.match(/https:\/\/playdrive\.vip\/[^"'\s<]+/i)?.[0] ?? '');
+
+        const embedUrl = validateHttpUrl(rawEmbed);
+        if (!embedUrl) {
+          setStatus('No playable embed_url found in the response for this title.', true);
+          return;
+        }
+
+        contentFrame.src = embedUrl;
+        setStatus('');
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        const isCorsOrNetwork = err instanceof TypeError;
+        setStatus(
+          isCorsOrNetwork
+            ? 'Blocked by browser CORS or network error. Host this page on play4u.org or serve it with a same-origin proxy.'
+            : `Failed to load stream: ${err.message}`,
+          true
+        );
+      }
+    }
+
+    function openItem(item) {
+      selectedTitleEl.textContent = item.title + (item.sub ? ' — ' + item.sub : '');
+      playerPanel.classList.add('active');
+      seriesControlsEl.classList.remove('visible');
+      playerPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      loadTitlePage(item.href);
+    }
+
+    function renderCatalog() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = items.filter(x =>
+        (kind === 'all' || (kind === 'series' ? x.href.includes('/series/') : x.href.includes('/watch/'))) &&
+        (!language || x.langs.split(',').includes(language)) &&
+        (!q || `${x.title} ${x.year} ${x.langs} ${x.genres}`.toLowerCase().includes(q))
+      );
+
+      catalogEl.innerHTML = '';
+      for (const x of filtered) {
+        const card = document.createElement('button');
+        card.className = 'catalog-card';
+        card.type = 'button';
+
+        const img = document.createElement('img');
+        img.loading = 'lazy';
+        img.src = validateHttpUrl(x.poster);
+        img.alt = x.title;
+
+        const title = document.createElement('span');
+        title.className = 'card-title';
+        title.textContent = x.title;
+
+        const sub = document.createElement('span');
+        sub.className = 'card-sub';
+        sub.textContent = x.sub;
+
+        const badges = document.createElement('span');
+        badges.className = 'badge-line';
+        const qBadge = document.createElement('i');
+        qBadge.textContent = x.quality || 'HD';
+        const lBadge = document.createElement('i');
+        lBadge.textContent = x.langs.toUpperCase().replaceAll(',', ' · ');
+        badges.append(qBadge, lBadge);
+
+        card.append(img, title, sub, badges);
+        card.addEventListener('click', () => openItem(x));
+        catalogEl.appendChild(card);
+      }
+      emptyEl.hidden = filtered.length !== 0;
+    }
+
+    searchEl.addEventListener('input', renderCatalog);
+
+    document.querySelectorAll('[data-kind]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        kind = link.dataset.kind;
+        language = '';
+        document.querySelectorAll('[data-kind]').forEach(n => n.classList.toggle('is-active', n === link));
+        document.querySelectorAll('[data-lang]').forEach(n => n.classList.remove('active'));
+        renderCatalog();
+      });
+    });
+
+    document.getElementById('closePlayer').addEventListener('click', () => {
+      if (activeAbort) activeAbort.abort();
+      playerPanel.classList.remove('active');
+      contentFrame.src = 'about:blank';
+      seriesControlsEl.classList.remove('visible');
+      setStatus('');
+    });
+
+    const langs = [...new Set(items.flatMap(x => x.langs.split(',').filter(Boolean)))].sort();
+    const sideFilters = document.getElementById('sideFilters');
+    const langHeading = document.createElement('h4');
+    langHeading.textContent = 'Languages';
+    sideFilters.appendChild(langHeading);
+
+    for (const l of langs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.lang = l;
+      btn.textContent = (LANG_NAMES[l] || l.toUpperCase()) + ' ';
+      const arrow = document.createElement('span');
+      arrow.textContent = '›';
+      btn.appendChild(arrow);
+
+      btn.addEventListener('click', () => {
+        language = language === l ? '' : l;
+        kind = 'all';
+        document.querySelectorAll('[data-kind]').forEach(n => n.classList.toggle('is-active', n.dataset.kind === 'all'));
+        document.querySelectorAll('[data-lang]').forEach(n => n.classList.toggle('active', n.dataset.lang === language));
+        renderCatalog();
+      });
+      sideFilters.appendChild(btn);
+    }
+
+    const sideToggle = document.getElementById('sideExpand');
+    sideToggle?.addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('is-expanded');
+      sideToggle.setAttribute('aria-expanded', sb.classList.contains('is-expanded') ? 'true' : 'false');
+    });
+
+    renderCatalog();
+  </script>
 </body>
 </html>
