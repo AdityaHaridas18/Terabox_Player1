@@ -5,430 +5,212 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Entertainment</title>
-
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    background: #090b12;
-    color: white;
-    font-family: Arial, sans-serif;
-}
-
-header {
-    text-align: center;
-    padding: 25px 10px;
-    background: #151a2b;
-    border-bottom: 1px solid #30364d;
-}
-
-header h1 {
-    font-size: 25px;
-}
-
-header p {
-    color: #aaaec0;
-    margin-top: 8px;
-    font-size: 13px;
-}
-
-.container {
-    width: 94%;
-    max-width: 850px;
-    margin: 20px auto;
-}
-
-.panel {
-    background: #141725;
-    border: 1px solid #292f45;
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 20px;
-}
-
-.heading {
-    font-size: 20px;
-    margin-bottom: 15px;
-    border-bottom: 1px solid #30364d;
-    padding-bottom: 12px;
-}
-
-.series-card {
-    background: #1c2133;
-    border-radius: 8px;
-    margin-bottom: 12px;
-    overflow: hidden;
-}
-
-.series-btn {
-    width: 100%;
-    padding: 17px;
-    background: transparent;
-    color: white;
-    border: none;
-    text-align: left;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.series-btn:hover {
-    background: #292f47;
-}
-
-.episodes {
-    display: none;
-    padding: 12px;
-    border-top: 1px solid #30364d;
-}
-
-.episodes.show {
-    display: block;
-}
-
-.season-title {
-    color: #aeb8d4;
-    font-size: 13px;
-    margin: 13px 0 9px;
-}
-
-.episode-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-}
-
-.episode-btn {
-    background: #292f48;
-    color: white;
-    border: 1px solid #414969;
-    border-radius: 7px;
-    padding: 12px 4px;
-    cursor: pointer;
-    font-size: 13px;
-}
-
-.episode-btn:hover,
-.episode-btn.selected {
-    background: #6552dc;
-    border-color: #897aff;
-}
-
-.movie-card {
-    background: #1c2133;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-}
-
-.movie-card p {
-    color: #aab0c5;
-    font-size: 12px;
-    margin-top: 5px;
-}
-
-.watch-btn {
-    background: #6552dc;
-    border: none;
-    padding: 11px 18px;
-    color: white;
-    border-radius: 7px;
-    cursor: pointer;
-}
-
-.watch-btn:hover {
-    background: #806ef4;
-}
-
-/* VIDEO PLAYER */
-
-#playerSection {
-    display: none;
-    margin-bottom: 22px;
-}
-
-.player-box {
-    background: #000;
-    border: 1px solid #34394d;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.player-header {
-    background: #191e30;
-    padding: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-}
-
-#playingTitle {
-    font-size: 14px;
-    font-weight: bold;
-}
-
-.close-btn {
-    background: #393f55;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    padding: 7px 12px;
-    cursor: pointer;
-}
-
-iframe {
-    display: block;
-    width: 100%;
-    height: 480px;
-    border: none;
-    background: black;
-}
-
-.player-note {
-    padding: 10px;
-    color: #aab0c5;
-    font-size: 12px;
-    background: #191e30;
-}
-
-footer {
-    text-align: center;
-    padding: 25px;
-    color: #777f96;
-    font-size: 12px;
-}
-
-@media(max-width: 550px) {
-    iframe {
-        height: 240px;
-    }
-
-    .panel {
-        padding: 12px;
-    }
-}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#090b12;color:white;font-family:Arial,sans-serif}
+header{background:#151a2b;padding:22px;text-align:center;border-bottom:1px solid #30364d}
+header h1{font-size:26px}
+header p{color:#aaa;margin-top:7px}
+.container{width:94%;max-width:1100px;margin:22px auto}
+.panel{background:#141725;border:1px solid #292f45;border-radius:12px;padding:17px;margin-bottom:20px}
+.heading{font-size:21px;margin-bottom:16px}
+.search-box{width:100%;padding:15px;background:#20263a;border:1px solid #414969;border-radius:9px;color:white;font-size:16px;margin-bottom:18px;outline:none}
+.search-box:focus{border-color:#806ef4}
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:15px}
+.movie-card{background:#1c2133;border-radius:9px;overflow:hidden;cursor:pointer;transition:.2s}
+.movie-card:hover{transform:translateY(-5px);box-shadow:0 5px 20px #0008}
+.movie-card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#292f48}
+.movie-info{padding:10px}
+.movie-info strong{font-size:14px;display:block}
+.movie-info p{font-size:12px;color:#aab0c5;margin-top:6px}
+.watch-label{color:#9c8cff;font-size:12px;margin-top:8px;display:block}
+#playerSection{display:none;margin-bottom:20px}
+.player-box{background:#000;border:1px solid #34394d;border-radius:10px;overflow:hidden}
+.player-header{padding:14px;background:#191e30;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.close-btn{background:#393f55;color:white;border:0;padding:9px 13px;border-radius:6px;cursor:pointer}
+iframe{width:100%;height:480px;border:0;display:block}
+.series-card{background:#1c2133;border-radius:8px;margin-bottom:12px;overflow:hidden}
+.series-btn{width:100%;padding:16px;background:transparent;color:white;border:0;text-align:left;font-weight:bold;font-size:16px;cursor:pointer}
+.episodes{display:none;padding:12px;border-top:1px solid #30364d}
+.episodes.show{display:block}
+.season-title{color:#aeb8d4;font-size:13px;margin:12px 0}
+.episode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.episode-btn{background:#292f48;color:white;border:1px solid #414969;padding:12px 4px;border-radius:7px;cursor:pointer}
+.episode-btn:hover{background:#6552dc}
+.empty{text-align:center;color:#aaa;padding:35px;display:none}
+footer{text-align:center;padding:25px;color:#777f96;font-size:12px}
+@media(max-width:550px){.movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}iframe{height:240px}.panel{padding:12px}}
 </style>
 </head>
-
 <body>
 
 <header>
-    <h1>MY ENTERTAINMENT</h1>
-    <p>Watch Your Favourite Series & Movies</p>
+<h1>MY ENTERTAINMENT</h1>
+<p>Watch Your Favourite Movies & Series</p>
 </header>
 
 <div class="container">
 
-    <!-- PLAYER -->
-    <section id="playerSection">
-        <div class="player-box">
+<section id="playerSection">
+<div class="player-box">
+<div class="player-header">
+<strong id="playingTitle">Now Playing</strong>
+<button class="close-btn" onclick="closePlayer()">✕ Close</button>
+</div>
+<iframe id="videoFrame" src="about:blank"
+allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+allowfullscreen></iframe>
+</div>
+</section>
 
-            <div class="player-header">
-                <span id="playingTitle">Now Playing</span>
-                <button class="close-btn" onclick="closePlayer()">
-                    ✕ Close
-                </button>
-            </div>
+<section class="panel">
+<h2 class="heading">📺 Web Series</h2>
+<div class="series-card">
+<button class="series-btn" onclick="toggleSeries(this)">DARK ▼</button>
+<div class="episodes">
+<div class="season-title">SEASON 1</div>
+<div class="episode-grid" id="darkEpisodes"></div>
+</div>
+</div>
+<div class="series-card">
+<button class="series-btn" onclick="toggleSeries(this)">PANCHAYAT ▼</button>
+<div class="episodes" id="panchayatEpisodes"></div>
+</div>
+</section>
 
-            <iframe
-                id="videoFrame"
-                src="about:blank"
-                allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-                allowfullscreen
-                referrerpolicy="strict-origin-when-cross-origin">
-            </iframe>
+<section class="panel">
+<h2 class="heading">🎬 All Movies</h2>
+<input class="search-box" id="searchInput"
+type="search" placeholder="🔍 Search movies by name..."
+oninput="searchMovies()">
 
-            <div class="player-note">
-                Playback is displayed inside this website.
-            </div>
-
-        </div>
-    </section>
-
-    <!-- SERIES -->
-    <section class="panel">
-        <h2 class="heading">📺 Web Series</h2>
-
-        <div class="series-card">
-
-            <button class="series-btn" onclick="toggleSeries(this)">
-                DARK ▼
-            </button>
-
-            <div class="episodes">
-                <div class="season-title">SEASON 1</div>
-                <div class="episode-grid" id="darkEpisodes"></div>
-            </div>
-
-        </div>
-
-        <div class="series-card">
-
-            <button class="series-btn" onclick="toggleSeries(this)">
-                PANCHAYAT ▼
-            </button>
-
-            <div class="episodes" id="panchayatEpisodes"></div>
-
-        </div>
-
-    </section>
-
-    <!-- MOVIES -->
-    <section class="panel">
-        <h2 class="heading">🎬 Movies</h2>
-
-        <div class="movie-card">
-            <div>
-                <strong>SCENE</strong>
-                <p>Movie</p>
-            </div>
-
-            <button class="watch-btn"
-                onclick="playMovie('SCENE',
-                'https://play4u.org/watch/tt38192494')">
-                ▶ Watch
-            </button>
-        </div>
-
-        <div class="movie-card">
-            <div>
-                <strong>DRISHYAM 3</strong>
-                <p>The Conclusion</p>
-            </div>
-
-            <button class="watch-btn"
-                onclick="playMovie('DRISHYAM 3',
-                'https://play4u.org/watch/tt27050858')">
-                ▶ Watch
-            </button>
-        </div>
-
-    </section>
+<p id="resultCount" style="color:#aaa;font-size:13px;margin-bottom:14px"></p>
+<div class="movie-grid" id="movieGrid"></div>
+<div class="empty" id="emptyMessage">No movies found!</div>
+</section>
 
 </div>
 
-<footer>
-    MY ENTERTAINMENT
-</footer>
+<footer>MY ENTERTAINMENT © 2026</footer>
 
 <script>
+const movies = [
+["Ant-Man",2015,"https://image.tmdb.org/t/p/w342/rQRnQfUl3kfp78nCWq8Ks04vnq1.jpg","tt0478970","EN, HI, TA, TE, ML"],
+["Guardians of the Galaxy",2014,"https://image.tmdb.org/t/p/w342/r7vmZjiyZw9rpJMQJdXpjgiCOk9.jpg","tt2015381","EN, HI, TA, TE"],
+["The Avengers",2012,"https://image.tmdb.org/t/p/w342/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg","tt0848228","EN, HI, TA, TE"],
+["The Incredible Hulk",2008,"https://image.tmdb.org/t/p/w342/gKzYx79y0AQTL4UAk1cBQJ3nvrm.jpg","tt0800080","EN, HI, TA, TE"],
+["Marco",2024,"https://image.tmdb.org/t/p/w342/il3ao5gcF6fZNqo1o9o7lusmEyU.jpg","tt29383379","HI, TA, TE, ML, KN"],
+["Vikram",2022,"https://image.tmdb.org/t/p/w342/774UV1aCURb4s4JfEFg3IEMu5Zj.jpg","tt9179430","HI, TA, TE, ML, KN"],
+["Game Changer",2025,"https://image.tmdb.org/t/p/w342/qtOGsZoLW7QceqKmsOy5nSM6Aik.jpg","tt14209618","HI, TA, TE, ML, KN"],
+["Chhichhore",2019,"https://image.tmdb.org/t/p/w342/56snL7jpuKS80WBSXJCg59XdvM3.jpg","tt9052870","HI"],
+["Sabdham",2025,"https://image.tmdb.org/t/p/w342/qx34MnUVrbZVMgWITPvzC4YxLa8.jpg","tt24330430","HI, TA, TE, ML"],
+["The Mitchells vs. the Machines",2021,"https://image.tmdb.org/t/p/w342/mI2Di7HmskQQ34kz0iau6J1vr70.jpg","tt7979580","EN, HI"],
+["Pravinkoodu Shappu",2025,"https://image.tmdb.org/t/p/w342/19RY8hiPUklE2UrjQrUiSgyVO5f.jpg","tt32539176","HI, TA, TE, ML, KN"],
+["Bromance",2025,"https://image.tmdb.org/t/p/w342/2xzgtY0d7xbqeTWdF3tDgd5WeVM.jpg","tt32135710","HI, TA, TE, ML"],
+["Chhaava",2025,"https://image.tmdb.org/t/p/w342/ubRsrzb6NRW8YhVTJ6jG1kpNvCi.jpg","tt27922706","HI"],
+["The Diplomat",2025,"https://image.tmdb.org/t/p/w342/uwl9Y4px8TTIQK4N19k6gnW1RnX.jpg","tt26229612","HI"],
+["Phule",2025,"https://image.tmdb.org/t/p/w342/A3Jv2F0p56E3XxX8CSRHbgMDEDI.jpg","tt21108804","HI"],
+["L2: Empuraan",2025,"https://image.tmdb.org/t/p/w342/rlK1u6zJp8AJ93XX8dgiZVsE5w8.jpg","tt10505918","HI, TA, TE, ML, KN"],
+["HIT: The Third Case",2025,"https://image.tmdb.org/t/p/w342/wT9tGyFol4RBwkjESXUWeBdnLJn.jpg","tt23804696","HI, TA, TE, ML, KN"],
+["Maranamass",2025,"https://image.tmdb.org/t/p/w342/erU6DGyYGEFrnE4reiGX3pytU2e.jpg","tt32065993","HI, TA, TE, ML, KN"],
+["Thudarum",2025,"https://image.tmdb.org/t/p/w342/uOTDBabtxHA6szYKQNQe9Y7rFlv.jpg","tt31969600","HI, TA, TE, ML, KN"],
+["Retro",2025,"https://image.tmdb.org/t/p/w342/505IHyFUTxvim6LZmn9TMkOjkqr.jpg","tt31945132","HI, TA, TE, ML, KN"],
+["Stolen",2023,"https://image.tmdb.org/t/p/w342/xR5Endhjm4soY6fPgXY0jrpDZvL.jpg","tt28494851","HI"],
+["Tourist Family",2025,"https://image.tmdb.org/t/p/w342/rEffPihtdQXiXfRdfq7pPM5JDqa.jpg","tt34915705","HI, TA, TE, ML, KN"],
+["Narivetta",2025,"https://image.tmdb.org/t/p/w342/3xhdWk6y5hVUAOhW7MsBMA7wb10.jpg","tt28479285","HI, TA, TE, ML, KN"],
+["Moonwalk",2025,"https://image.tmdb.org/t/p/w342/72UnYskIKh9LTVIIV9wmDjTsB6d.jpg","tt14177202","HI, TA, TE, ML, KN"],
+["Baby & Baby",2025,"https://image.tmdb.org/t/p/w342/rn2zLW90eooVKuDRt5h8oLZRHwA.jpg","tt35124777","HI, TA"],
+["Scene",2026,"https://image.tmdb.org/t/p/w342/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg","tt38192494","HI, TA, TE, ML, KN"],
+["Orijinal",2026,"https://image.tmdb.org/t/p/w342/6awkjiQxV4y8R19cDuHvBg85iyK.jpg","tt43986787","HI, ML"],
+["Clayface",2026,"https://image.tmdb.org/t/p/w342/9l1NuFjel2j89hiuiJbsxfblqjy.jpg","tt34890576","EN, HI"],
+["Alita: Battle Angel",2019,"https://image.tmdb.org/t/p/w342/xRWht48C2V8XNfzvPehyClOvDni.jpg","tt0437086","EN, HI, TA, TE"],
+["The Gorge",2025,"https://image.tmdb.org/t/p/w342/7iMBZzVZtG0oBug4TfqDb9ZxAOa.jpg","tt13654226","EN"]
+];
 
-// SERIES OPEN / CLOSE
-function toggleSeries(button) {
-    const content = button.nextElementSibling;
-    content.classList.toggle("show");
+function renderMovies(list) {
+ const grid=document.getElementById("movieGrid");
+ grid.innerHTML="";
+ list.forEach(movie=>{
+  const [name,year,poster,id,langs]=movie;
+  const card=document.createElement("article");
+  card.className="movie-card";
+  const img=document.createElement("img");
+  img.src=poster;
+  img.alt=name;
+  img.loading="lazy";
+  const info=document.createElement("div");
+  info.className="movie-info";
+  const title=document.createElement("strong");
+  title.textContent=name;
+  const details=document.createElement("p");
+  details.textContent=year+" · "+langs;
+  const watch=document.createElement("span");
+  watch.className="watch-label";
+  watch.textContent="▶ View movie";
+  info.append(title,details,watch);
+  card.append(img,info);
+  card.onclick=()=>playVideo(name,"/watch/"+id);
+  grid.appendChild(card);
+ });
+ document.getElementById("resultCount").textContent=
+  "Showing "+list.length+" of "+movies.length+" movies";
+ document.getElementById("emptyMessage").style.display=
+  list.length?"none":"block";
 }
 
-// LOAD PLAYER ON SAME WEBSITE
-function playVideo(title, url) {
-
-    const player = document.getElementById("playerSection");
-    const frame = document.getElementById("videoFrame");
-
-    document.getElementById("playingTitle").textContent =
-        "▶ " + title;
-
-    player.style.display = "block";
-
-    frame.src = url;
-
-    player.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
+function searchMovies(){
+ const q=document.getElementById("searchInput").value.toLowerCase().trim();
+ renderMovies(movies.filter(m=>
+  m[0].toLowerCase().includes(q) ||
+  String(m[1]).includes(q) ||
+  m[4].toLowerCase().includes(q)
+ ));
 }
 
-// CLOSE PLAYER
-function closePlayer() {
-
-    document.getElementById("videoFrame").src = "about:blank";
-
-    document.getElementById("playerSection").style.display = "none";
+function playVideo(title,url){
+ document.getElementById("playingTitle").textContent="▶ "+title;
+ document.getElementById("videoFrame").src=url;
+ const player=document.getElementById("playerSection");
+ player.style.display="block";
+ player.scrollIntoView({behavior:"smooth"});
+}
+function closePlayer(){
+ document.getElementById("videoFrame").src="about:blank";
+ document.getElementById("playerSection").style.display="none";
+}
+function toggleSeries(btn){
+ btn.nextElementSibling.classList.toggle("show");
 }
 
-// MOVIES
-function playMovie(name, url) {
-    playVideo(name, url);
+const dark=document.getElementById("darkEpisodes");
+for(let ep=1;ep<=6;ep++){
+ const b=document.createElement("button");
+ b.className="episode-btn";
+ b.textContent="Episode "+ep;
+ b.onclick=()=>playVideo("DARK S1 E"+ep,
+ "https://play4u.org/series/tt5753856/s-01/ep-"+String(ep).padStart(2,"0"));
+ dark.appendChild(b);
 }
 
-// DARK SEASON 1 - EPISODES 1 TO 6
-const dark = document.getElementById("darkEpisodes");
-
-for (let ep = 1; ep <= 6; ep++) {
-
-    const btn = document.createElement("button");
-
-    btn.className = "episode-btn";
-    btn.textContent = "Episode " + ep;
-
-    btn.onclick = function() {
-
-        playVideo(
-            "DARK - Season 1 - Episode " + ep,
-            "https://play4u.org/series/tt5753856/s-01/ep-" +
-            String(ep).padStart(2, "0")
-        );
-
-    };
-
-    dark.appendChild(btn);
+const panchayat=document.getElementById("panchayatEpisodes");
+for(let s=1;s<=5;s++){
+ const t=document.createElement("div");
+ t.className="season-title";
+ t.textContent="SEASON "+s;
+ panchayat.appendChild(t);
+ const grid=document.createElement("div");
+ grid.className="episode-grid";
+ for(let ep=1;ep<=8;ep++){
+  const b=document.createElement("button");
+  b.className="episode-btn";
+  b.textContent="Episode "+ep;
+  b.onclick=()=>playVideo("PANCHAYAT S"+s+" E"+ep,
+   "https://play4u.org/series/tt12004706/s-"+String(s).padStart(2,"0")+"/ep-"+String(ep).padStart(2,"0"));
+  grid.appendChild(b);
+ }
+ panchayat.appendChild(grid);
 }
-
-// PANCHAYAT - 5 SEASONS, 8 EPISODES
-const panchayat =
-    document.getElementById("panchayatEpisodes");
-
-for (let season = 1; season <= 5; season++) {
-
-    const title = document.createElement("div");
-
-    title.className = "season-title";
-    title.textContent = "SEASON " + season;
-
-    panchayat.appendChild(title);
-
-    const grid = document.createElement("div");
-    grid.className = "episode-grid";
-
-    for (let ep = 1; ep <= 8; ep++) {
-
-        const btn = document.createElement("button");
-
-        btn.className = "episode-btn";
-        btn.textContent = "Episode " + ep;
-
-        btn.onclick = function() {
-
-            const url =
-                "https://play4u.org/series/tt12004706/s-" +
-                String(season).padStart(2, "0") +
-                "/ep-" +
-                String(ep).padStart(2, "0");
-
-            playVideo(
-                "PANCHAYAT - Season " + season +
-                " - Episode " + ep,
-                url
-            );
-        };
-
-        grid.appendChild(btn);
-    }
-
-    panchayat.appendChild(grid);
-}
-
+renderMovies(movies);
 </script>
-
 </body>
 </html>
