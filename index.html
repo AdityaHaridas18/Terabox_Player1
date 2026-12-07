@@ -149,7 +149,7 @@ function renderMovies(list) {
   watch.textContent="▶ View movie";
   info.append(title,details,watch);
   card.append(img,info);
-  card.onclick=()=>playVideo(name,"/watch/"+id);
+  card.onclick=()=>playVideo(name,"https://play4u.org/watch/"+id);
   grid.appendChild(card);
  });
  document.getElementById("resultCount").textContent=
